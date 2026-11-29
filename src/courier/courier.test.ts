@@ -9,8 +9,10 @@ import { createRumor, createSeal, unwrapEvent } from "nostr-tools/nip59";
 import { secretKeySigner } from "../signer.ts";
 import { verifyProvenanceAttestation } from "./attestation.ts";
 import { buildCourierReply, CourierFormError, initialValues, isRelayUrl, parseCourierForm } from "./form.ts";
+import { configureTollbooth } from "../config.ts";
 import {
-  CourierLinkError, CourierUnverifiedError, findCourierRequest, parseCourierLink, readCourierRequest, sendCourierReply,
+  CourierLinkError, CourierUnverifiedError, courierPageOrigin, DEFAULT_COURIER_ORIGIN,
+  findCourierRequest, parseCourierLink, readCourierRequest, safeCourierPageUrl, sendCourierReply,
 } from "./request.ts";
 import { DmOpenError, openDm } from "./unwrap.ts";
 
@@ -143,6 +145,52 @@ describe("the attestation, as verify_provenance_attestation judges it", () => {
     assert.deepEqual(verifyProvenanceAttestation(JSON.stringify(wrongKind), expect), { valid: false, reason: "wrong_kind", operatorPubkeyHex: getPublicKey(sk) });
     const notAtt = finalizeEvent({ kind: 27235, created_at: 1, content: "", tags: [["u", "https://op/mcp"], ...att.tags.slice(1)] }, sk);
     assert.equal(verifyProvenanceAttestation(JSON.stringify(notAtt), expect).reason, "not_attestation");
+  });
+});
+
+
+describe("a courier_url that is safe to open from sign-in", () => {
+  const good = wire.courier_url;
+
+  it("accepts the default Courier origin and a valid fragment", () => {
+    assert.equal(safeCourierPageUrl(good), good);
+    assert.equal(courierPageOrigin(), DEFAULT_COURIER_ORIGIN);
+  });
+
+  it("refuses anything that is not https on the allowed origin", () => {
+    const frag = good.slice(good.indexOf("#"));
+    assert.equal(safeCourierPageUrl(null), null);
+    assert.equal(safeCourierPageUrl(""), null);
+    assert.equal(safeCourierPageUrl(frag), null);
+    assert.equal(safeCourierPageUrl("http://courier.tollbooth-dpyc.com/" + frag), null);
+    assert.equal(safeCourierPageUrl("https://evil.example/" + frag), null);
+    assert.equal(safeCourierPageUrl("https://courier.tollbooth-dpyc.com.evil.example/" + frag), null);
+    assert.equal(safeCourierPageUrl("https://user:pass@courier.tollbooth-dpyc.com/" + frag), null);
+    assert.equal(safeCourierPageUrl("javascript:alert(1)"), null);
+  });
+
+  it("refuses a same-origin URL that is not a courier link", () => {
+    assert.equal(safeCourierPageUrl("https://courier.tollbooth-dpyc.com/"), null);
+    assert.equal(safeCourierPageUrl("https://courier.tollbooth-dpyc.com/#v=2&relay=wss%3A%2F%2Fx"), null);
+  });
+
+  it("accepts a configured https origin, and ignores an http setting", () => {
+    const frag = good.slice(good.indexOf("#"));
+    const preview = "https://courier-preview.pages.dev/" + frag;
+    assert.equal(safeCourierPageUrl(preview, "https://courier-preview.pages.dev"), preview);
+    assert.equal(safeCourierPageUrl(good, "https://courier-preview.pages.dev"), null);
+    assert.equal(courierPageOrigin("http://localhost:8787"), DEFAULT_COURIER_ORIGIN);
+    assert.equal(safeCourierPageUrl("http://localhost:8787" + frag, "http://localhost:8787"), null);
+  });
+
+  it("reads the origin from configureTollbooth", () => {
+    const frag = good.slice(good.indexOf("#"));
+    const preview = "https://courier-preview.pages.dev/" + frag;
+    configureTollbooth({ slug: "taskbooth", appName: "ChipIn", mcpUrl: "/mcp", courierOrigin: "https://courier-preview.pages.dev" });
+    assert.equal(safeCourierPageUrl(preview), preview);
+    assert.equal(safeCourierPageUrl(good), null);
+    configureTollbooth({ slug: "taskbooth", appName: "ChipIn", mcpUrl: "/mcp" });
+    assert.equal(safeCourierPageUrl(good), good);
   });
 });
 

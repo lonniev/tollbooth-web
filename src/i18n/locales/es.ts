@@ -27,6 +27,8 @@ const es: Translation = {
   "signin.sent.fingerprint": "Huella del remitente: <mono>🔒 {{hash}}</mono>",
   "signin.code.label": "Código de confirmación",
   "signin.code.explain": "El mismo código aparece en el mensaje. <b>Apruébalo solo si los códigos coinciden.</b> Si son distintos, o si el mensaje te manda a otro sitio, no respondas.",
+  "signin.courier.open": "Abrir en el navegador",
+  "signin.courier.explain": "También puedes responder en el navegador, sin un cliente de Nostr.",
   "signin.checking": "Revisando…",
   "signin.verify": "Ya respondí: verificar",
   "signin.resend": "Reenviar",

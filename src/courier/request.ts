@@ -17,6 +17,7 @@ import { nip19, type Event as NostrEvent, type Filter } from "nostr-tools";
 import { SimplePool } from "nostr-tools/pool";
 import { sendDm, type DmResult, type Publish } from "../nostrDm.ts";
 import { isNpub } from "../npubInput.ts";
+import { tollboothConfig } from "../config.ts";
 import type { Signer } from "../signer.ts";
 import { verifyProvenanceAttestation, type AttestationVerdict } from "./attestation.ts";
 import { buildCourierReply, CourierFormError, isRelayUrl, parseCourierForm, type CourierForm } from "./form.ts";
@@ -59,6 +60,55 @@ export function parseCourierLink(input: string): CourierLink {
   const exp = Number(need("exp"));
   if (!Number.isSafeInteger(exp) || exp <= 0) throw new CourierLinkError("The courier link's expiry is not a time.");
   return { relay, nonce: need("nonce"), operatorNpub, recipientNpub, service: need("svc"), expiresAt: exp };
+}
+
+/** The Courier page's default origin. Sign-in "Open in browser" links must be https here, or a configured https origin. */
+export const DEFAULT_COURIER_ORIGIN = "https://courier.tollbooth-dpyc.com";
+
+/**
+ * An href that is safe to offer as "Open in browser" from a `courier_url` tool
+ * result. https only; the origin must be the default Courier page or a
+ * configured https origin; the fragment must parse as a v1 courier link.
+ * Anything else — a relative path, http, a foreign host, userinfo, or a
+ * same-origin URL with no courier fragment — returns null and must not be rendered.
+ */
+export function safeCourierPageUrl(input: unknown, origin?: string): string | null {
+  if (typeof input !== "string" || !input) return null;
+  let url: URL;
+  try {
+    url = new URL(input);
+  } catch {
+    return null;
+  }
+  if (url.protocol !== "https:" || url.username || url.password) return null;
+  if (url.origin !== courierPageOrigin(origin)) return null;
+  try {
+    parseCourierLink(url.href);
+  } catch {
+    return null;
+  }
+  return url.href;
+}
+
+/** The https origin a courier page URL may have. An invalid or http setting falls back to the default. */
+export function courierPageOrigin(configured?: string): string {
+  const raw = configured ?? configuredOrigin();
+  if (!raw) return DEFAULT_COURIER_ORIGIN;
+  try {
+    const url = new URL(raw);
+    if (url.protocol !== "https:" || url.username || url.password) return DEFAULT_COURIER_ORIGIN;
+    return url.origin;
+  } catch {
+    return DEFAULT_COURIER_ORIGIN;
+  }
+}
+
+function configuredOrigin(): string | undefined {
+  try {
+    return tollboothConfig().courierOrigin;
+  } catch {
+    return undefined;
+  }
 }
 
 /**

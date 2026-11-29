@@ -32,6 +32,8 @@ const fr: Translation = {
   "signin.sent.fingerprint": "Empreinte de l'expéditeur : <mono>🔒 {{hash}}</mono>",
   "signin.code.label": "Code de confirmation",
   "signin.code.explain": "Le même code figure dans le message. <b>Approuve-le seulement si les codes sont identiques.</b> S'ils diffèrent, ou si le message t'envoie ailleurs que sur ce site, ne réponds pas.",
+  "signin.courier.open": "Ouvrir dans le navigateur",
+  "signin.courier.explain": "Tu peux aussi répondre dans le navigateur, sans client Nostr.",
   "signin.checking": "Vérification…",
   "signin.verify": "J'ai répondu, vérifier",
   "signin.resend": "Renvoyer",

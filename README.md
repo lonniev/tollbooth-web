@@ -352,6 +352,16 @@ with the step under way lit from the gate's real stage, and `SignInLinks` —
 headless and exported on their own; `classNames.steps` / `classNames.links`
 restyle them inside the gate. `steps={false}` / `links={false}` remove them.
 
+When `request_npub_proof` returns a `courier_url`, the awaiting panel also
+offers "Open in browser": a new tab (`rel="noopener noreferrer"`) on the
+Courier page, so a patron can answer without a Nostr client. Only an https
+URL on `https://courier.tollbooth-dpyc.com`, or a `courierOrigin` passed to
+`configureTollbooth`, is rendered, and only when its fragment is a v1 courier
+link (`safeCourierPageUrl`). The Nostr-client path stays.
+
+`operatorClient().proveStart` returns `{ nonce, courier_url? }` (4.6.0;
+it used to return the nonce string).
+
 ### Reading an npub
 
 Two readers, for two jobs. `npubFromInput` is forgiving and is for a field

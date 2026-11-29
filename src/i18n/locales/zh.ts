@@ -27,6 +27,8 @@ const zh: Translation = {
   "signin.sent.fingerprint": "发送方指纹：<mono>🔒 {{hash}}</mono>",
   "signin.code.label": "确认码",
   "signin.code.explain": "消息里会出现同一个确认码。<b>只有两边的码一致时才批准。</b>如果码不一样，或者消息让你去别的网站，请不要回复。",
+  "signin.courier.open": "在浏览器中打开",
+  "signin.courier.explain": "也可以在浏览器里答复，不必使用 Nostr 客户端。",
   "signin.checking": "正在核对…",
   "signin.verify": "我已回复，去验证",
   "signin.resend": "重新发送",

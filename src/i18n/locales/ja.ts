@@ -32,6 +32,8 @@ const ja: Translation = {
   "signin.sent.fingerprint": "送信元のフィンガープリント：<mono>🔒 {{hash}}</mono>",
   "signin.code.label": "確認コード",
   "signin.code.explain": "メッセージにも同じコードが表示されます。<b>コードが一致したときだけ承認してください。</b>違っていたら、またはメッセージがこのサイト以外へ誘導していたら、返信しないでください。",
+  "signin.courier.open": "ブラウザーで開く",
+  "signin.courier.explain": "Nostr クライアントがなくても、ブラウザーで返答できます。",
   "signin.checking": "確認中…",
   "signin.verify": "返信しました — 確認する",
   "signin.resend": "再送する",

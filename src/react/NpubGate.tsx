@@ -31,6 +31,7 @@ import { connectAsHolder, holderEnabled, isHolder } from "../holder.ts";
 import { npubFromInput } from "../npubInput.ts";
 import { setSessionNsec } from "../sessionNsec.ts";
 import { readSignInFailure } from "../signInSituation.ts";
+import { safeCourierPageUrl } from "../courier/request.ts";
 import { receiveNpubProof, requestNpubProof } from "../standardTools.ts";
 import { cx } from "./cx.ts";
 import { NpubChip } from "./NpubField.tsx";
@@ -49,6 +50,8 @@ export interface NpubGateClassNames {
   welcome?: string;
   /** The network's register line under the heading. */
   register?: string;
+  /** The "Open in browser" Courier page link, when a safe courier_url arrived. */
+  courierLink?: string;
   /** The sequence strip's parts; the gate's defaults apply where unset. */
   steps?: SignInStepsClassNames;
   /** The tools list's parts; the gate's defaults apply where unset. */
@@ -122,6 +125,7 @@ export default function NpubGate({
   const [value, setValue] = useState(getLastTypedNpub());
   const [stage, setStage] = useState<Stage>("begin");
   const [nonce, setNonce] = useState("");
+  const [courierUrl, setCourierUrl] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [note, setNote] = useState("");
@@ -191,6 +195,7 @@ export default function NpubGate({
     }
     setBusy(true);
     setError("");
+    setCourierUrl("");
     try {
       // The proof will stay with the operator, so this tab connects to it
       // first, by fetch, and the DM goes out.
@@ -210,6 +215,7 @@ export default function NpubGate({
       // once the human has answered the DM.
       setLastTypedNpub(npubToProve);
       setNonce(r.nonce);
+      setCourierUrl(safeCourierPageUrl(r.courier_url) ?? "");
       setStage("awaiting");
     } catch (e) {
       setError((e as Error).message);
@@ -252,6 +258,7 @@ export default function NpubGate({
   function reset() {
     setStage("begin");
     setNonce("");
+    setCourierUrl("");
     setError("");
   }
 
@@ -368,6 +375,19 @@ export default function NpubGate({
               <div className="rounded-lg p-3 text-xs border border-[var(--tb-accent)] space-y-2">
                 <div className={`uppercase tracking-wider text-[0.625rem] ${muted}`}>{t("signin.code.label")}</div>
                 <div className="font-mono text-base select-all">{nonce}</div>
+                {courierUrl && (
+                  <div className="space-y-1">
+                    <a
+                      href={courierUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className={cx("inline-block underline", c.courierLink)}
+                    >
+                      {t("signin.courier.open")}
+                    </a>
+                    <div className={`leading-relaxed ${muted}`}>{t("signin.courier.explain")}</div>
+                  </div>
+                )}
                 <div className={`leading-relaxed ${muted}`}>
                   <Tx k="signin.code.explain" components={{ b: <b /> }} />
                 </div>
