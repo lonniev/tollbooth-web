@@ -11,10 +11,11 @@
  * the shared `DM_RELAYS`.
  */
 
-import { getEventHash, getPublicKey, nip19, type Event as NostrEvent } from "nostr-tools";
+import { getEventHash, getPublicKey, type Event as NostrEvent } from "nostr-tools";
 import { createRumor, createSeal, createWrap } from "nostr-tools/nip59";
 import { SimplePool } from "nostr-tools/pool";
 import { translate } from "./i18n/index.ts";
+import { npubToHex } from "./npubInput.ts";
 import { getSessionNsecBytes, hasSessionNsec } from "./sessionNsec.ts";
 
 /** Public write relays every DM goes to. */
@@ -48,16 +49,11 @@ export function canSendDm(): boolean {
 export function recipientPubkeyHex(npubBech32: string): string {
   const trimmed = npubBech32.trim();
   if (!trimmed.startsWith("npub1")) throw new Error(translate("dm.recipientMustBeNpub"));
-  let decoded: ReturnType<typeof nip19.decode>;
   try {
-    decoded = nip19.decode(trimmed);
+    return npubToHex(trimmed);
   } catch {
     throw new Error(translate("dm.npubUnreadable"));
   }
-  if (decoded.type === "npub" && typeof decoded.data === "string" && /^[0-9a-f]{64}$/i.test(decoded.data)) {
-    return decoded.data;
-  }
-  throw new Error(translate("dm.npubUnreadable"));
 }
 
 export interface DmResult {

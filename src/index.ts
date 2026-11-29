@@ -28,11 +28,14 @@ export {
 } from "./sessionNsec.ts";
 export { signRequest } from "./requestSigning.ts";
 export {
+  isNpub,
   nip05Names,
+  NotAnNpubError,
   npubCard,
   npubFromInput,
   npubHue,
   npubsFromText,
+  npubToHex,
   resolveNip05,
   withNpubs,
   type NpubCard,

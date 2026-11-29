@@ -352,6 +352,28 @@ with the step under way lit from the gate's real stage, and `SignInLinks` —
 headless and exported on their own; `classNames.steps` / `classNames.links`
 restyle them inside the gate. `steps={false}` / `links={false}` remove them.
 
+### Reading an npub
+
+Two readers, for two jobs. `npubFromInput` is forgiving and is for a field
+where a person types or pastes: it trims, and it takes a `nostr:` link, a hex
+key, an nprofile or a NIP-05 address, and refuses an nsec.
+
+`npubToHex` is strict and is for an npub that arrives as data. It returns the
+64-hex key only for an exact `npub1…` with a valid checksum and a 32-byte key.
+It does not trim and does not read any other form. An all-uppercase npub is
+accepted, because bech32 allows it and the front ends always have; mixed case
+is not. Text that is not bech32 throws nostr-tools' own error, which says what
+is wrong. Bech32 of another kind (an nsec, a note, an nprofile) or another
+length throws `NotAnNpubError`, so a site can word that case in its own
+language. `isNpub` is true exactly where `npubToHex` would read the text.
+
+```ts
+import { isNpub, NotAnNpubError, npubToHex } from "@tollbooth-dpyc/web";
+
+isNpub(text);           // boolean
+const hex = npubToHex(npub); // throws on anything but an exact npub
+```
+
 ### Guided tour
 
 A page can walk itself through: small popovers in turn, each pointing at a
