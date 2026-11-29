@@ -1,13 +1,21 @@
 /**
  * The key holder: the only place a passkey-wrapped nsec is ever decrypted.
  *
- * Runs inside a dedicated Web Worker (`worker.ts`), so page scripts, including
- * an injected one, see only what it answers: a pubkey, a signed event, a
- * ciphertext or a plaintext. The decrypted key stays in this closure. It is
- * wiped (zero-filled) when the unlock window ends, on `lock`, and whenever it
- * is replaced. The PRF output is wiped as soon as the key-encryption key is
- * derived from it. Key bytes handed in (an imported nsec, a PRF output) are
- * zero-filled after use; a caller transfers their buffers so no copy is left.
+ * Runs inside a dedicated Web Worker (`worker.ts`), so the decrypted key is
+ * never in the page's memory: the page gets back only a pubkey, a signed
+ * event, a ciphertext or a plaintext. The decrypted key stays in this closure.
+ * It is wiped (zero-filled) when the unlock window ends, on `lock`, and
+ * whenever it is replaced. The PRF output is wiped as soon as the
+ * key-encryption key is derived from it. Key bytes handed in (an imported
+ * nsec, a PRF output) are zero-filled after use; a caller transfers their
+ * buffers so no copy is left.
+ *
+ * What the Worker does not do: protect the key from a script running in the
+ * page. WebAuthn runs only in a window, so the PRF output passes through the
+ * page on every unlock, and the wrapped key sits in the page origin's
+ * IndexedDB. A script that can watch an unlock can unwrap the key itself, and
+ * while the key is unlocked any page script can ask this holder to sign or
+ * decrypt. The defence against an injected script is the page's CSP.
  *
  * The one time key material leaves: `stage` of a freshly generated key
  * returns its nsec so the page can show it once.

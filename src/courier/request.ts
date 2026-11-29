@@ -19,7 +19,7 @@ import { sendDm, type DmResult, type Publish } from "../nostrDm.ts";
 import { isNpub } from "../npubInput.ts";
 import type { Signer } from "../signer.ts";
 import { verifyProvenanceAttestation, type AttestationVerdict } from "./attestation.ts";
-import { buildCourierReply, CourierFormError, parseCourierForm, type CourierForm } from "./form.ts";
+import { buildCourierReply, CourierFormError, isRelayUrl, parseCourierForm, type CourierForm } from "./form.ts";
 import { openDm, type OpenedDm } from "./unwrap.ts";
 
 export interface CourierLink {
@@ -52,13 +52,31 @@ export function parseCourierLink(input: string): CourierLink {
     return v;
   };
   const relay = need("relay");
-  if (!/^wss?:\/\/[^\s]+$/.test(relay)) throw new CourierLinkError("The courier link's relay is not a websocket URL.");
+  if (!isRelayUrl(relay)) throw new CourierLinkError("The courier link's relay is not a wss:// websocket URL.");
   const operatorNpub = need("op");
   const recipientNpub = need("to");
   if (!isNpub(operatorNpub) || !isNpub(recipientNpub)) throw new CourierLinkError("The courier link's npubs are not valid.");
   const exp = Number(need("exp"));
   if (!Number.isSafeInteger(exp) || exp <= 0) throw new CourierLinkError("The courier link's expiry is not a time.");
   return { relay, nonce: need("nonce"), operatorNpub, recipientNpub, service: need("svc"), expiresAt: exp };
+}
+
+/**
+ * A reply was refused because the request is not proven to come from the
+ * operator its link names. The page shows why and lets the patron decide;
+ * `sendCourierReply({ allowUnverified: true })` then sends it.
+ */
+export class CourierUnverifiedError extends Error {
+  constructor(message: string) {
+    super(message);
+    this.name = "CourierUnverifiedError";
+  }
+}
+
+/** NIP-40: the event's `expiration` tag is at or before `now`. Clients ignore such events. */
+function isExpired(event: NostrEvent, now: number): boolean {
+  const at = event.tags.find((t) => t[0] === "expiration")?.[1];
+  return at !== undefined && /^\d+$/.test(at) && Number(at) <= now;
 }
 
 export interface CourierRequest {
@@ -101,8 +119,14 @@ async function poolQuery(relay: string, filter: Filter): Promise<NostrEvent[]> {
 
 /**
  * Find the request a link points at: DMs to the signer on the link's relay,
- * opened, newest first, until one carries the link's nonce. Null when none
- * does (expired, already answered, or not for this key).
+ * opened, newest first, that carry the link's nonce. Null when none does
+ * (expired, already answered, or not for this key). Events past their NIP-40
+ * expiration are skipped, whatever the relay still serves.
+ *
+ * The nonce is not a secret (the operator says to share it in chat), so
+ * anyone can send a DM that carries it. The request the link's operator
+ * attested wins over a newer one it did not; only with no attested match does
+ * an unverified one come back, with `fromLinkedOperator` false.
  */
 export async function findCourierRequest(opts: {
   link: CourierLink;
@@ -122,6 +146,7 @@ export async function findCourierRequest(opts: {
   const events = await query(link.relay, { kinds: [1059, 4], "#p": [me], since: now - 3 * 24 * 60 * 60, limit: 200 });
   const opened: OpenedDm[] = [];
   for (const ev of events) {
+    if (isExpired(ev, now)) continue;
     try { opened.push(await openDm(ev, signer)); } catch { /* not ours, or not a DM */ }
   }
   opened.sort((a, b) => b.createdAt - a.createdAt);
@@ -135,23 +160,31 @@ export async function findCourierRequest(opts: {
     const nonce = req.form?.nonce ?? (dm.content.includes(`@@@${link.nonce}@@@`) ? link.nonce : undefined);
     if (nonce === link.nonce) matches.push(req);
   }
-  // The operator sends each request twice, NIP-17 and NIP-04; the NIP-17 one carries the form.
-  return matches.find((m) => m.form) ?? matches[0] ?? null;
+  // The operator sends each request twice, NIP-17 and NIP-04; the NIP-17 one carries the form and attestation.
+  return matches.find((m) => m.form && m.fromLinkedOperator) ?? matches.find((m) => m.form) ?? matches[0] ?? null;
 }
 
 /**
  * Answer a request: the reply JSON, NIP-17 wrapped by `signer`, to the DM's
  * sender, on the form's rendezvous relay only, quoting the request in an `e`
  * tag. No copy to self, so nothing of the reply lingers on other relays.
+ *
+ * Refuses (CourierUnverifiedError) a request the link's operator did not
+ * attest, unless `allowUnverified`: the reply would go to whoever sent it.
  */
 export async function sendCourierReply(opts: {
   request: CourierRequest;
   values: Record<string, string>;
   signer: Signer;
+  /** Send even though the operator's attestation is absent or does not hold. The patron chose to. */
+  allowUnverified?: boolean;
   publish?: Publish;
 }): Promise<DmResult> {
   const { request } = opts;
   if (!request.form) throw new CourierFormError("This request has no form to answer.");
+  if (!request.fromLinkedOperator && !opts.allowUnverified) {
+    throw new CourierUnverifiedError("This request is not proven to come from the operator its link names. Your answer would go to whoever sent it.");
+  }
   const body = buildCourierReply(request.form, opts.values);
   return sendDm({
     to: nip19.npubEncode(request.dm.senderPubkey),
