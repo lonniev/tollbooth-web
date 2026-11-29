@@ -4,19 +4,21 @@
  * NIP-17: the message is a kind-14 rumor, sealed (kind 13) by the sender and
  * gift-wrapped (kind 1059) under a throwaway key, once to the recipient and
  * once to the sender, so the sender's own client shows what was sent. The
- * sender signs with the session key, or with a NIP-07 extension that can
- * encrypt NIP-44. No key leaves the page; relays see only ciphertext.
+ * sender is any `Signer` (`signer.ts`): by default the session key, or a
+ * NIP-07 extension that can encrypt NIP-44. No key leaves the page; relays
+ * see only ciphertext.
  *
  * Relays: the recipient's kind-10050 inbox relays, where it lists any, and
- * the shared `DM_RELAYS`.
+ * the shared `DM_RELAYS`, unless the caller names the relays (a Secure Courier
+ * reply goes to its rendezvous relay only).
  */
 
-import { getEventHash, getPublicKey, type Event as NostrEvent } from "nostr-tools";
-import { createRumor, createSeal, createWrap } from "nostr-tools/nip59";
+import { getEventHash, type Event as NostrEvent } from "nostr-tools";
+import { createWrap } from "nostr-tools/nip59";
 import { SimplePool } from "nostr-tools/pool";
 import { translate } from "./i18n/index.ts";
 import { npubToHex } from "./npubInput.ts";
-import { getSessionNsecBytes, hasSessionNsec } from "./sessionNsec.ts";
+import { defaultSigner, type Signer } from "./signer.ts";
 
 /** Public write relays every DM goes to. */
 export const DM_RELAYS = [
@@ -31,19 +33,9 @@ const INBOX_WAIT_MS = 3000;
 /** NIP-59: a seal's time is blurred up to two days back. */
 const TWO_DAYS_S = 2 * 24 * 60 * 60;
 
-interface Nip07 {
-  getPublicKey(): Promise<string>;
-  signEvent(event: { kind: number; created_at: number; tags: string[][]; content: string; pubkey?: string }): Promise<NostrEvent>;
-  nip44?: { encrypt(pubkey: string, plaintext: string): Promise<string> };
-}
-
-function nip07(): Nip07 | undefined {
-  return (globalThis as { nostr?: Nip07 }).nostr;
-}
-
 /** The signed-in npub can sign a DM here: a session key, or a NIP-07 signer that encrypts NIP-44. */
 export function canSendDm(): boolean {
-  return hasSessionNsec() || typeof nip07()?.nip44?.encrypt === "function";
+  return defaultSigner() !== null;
 }
 
 export function recipientPubkeyHex(npubBech32: string): string {
@@ -68,26 +60,23 @@ export interface DmResult {
 export type Publish = (wrap: NostrEvent, relays: readonly string[]) => Promise<DmResult>;
 export type InboxLookup = (pubkeyHex: string) => Promise<string[]>;
 
-/** The recipient's message, and the sender's copy, both wrapped. */
-async function wraps(body: string, to: string): Promise<{ toThem: NostrEvent; toMe: NostrEvent }> {
-  const template = { kind: 14, content: body, tags: [["p", to]] };
-  if (hasSessionNsec()) {
-    const sk = getSessionNsecBytes();
-    const rumor = createRumor(template, sk);
-    return {
-      toThem: createWrap(createSeal(rumor, sk, to), to),
-      toMe: createWrap(createSeal(rumor, sk, getPublicKey(sk)), getPublicKey(sk)),
-    };
-  }
-  const signer = nip07();
-  if (!signer?.nip44) throw new Error(translate("dm.noSigner"));
+/**
+ * `body` from the signer to `to`, NIP-17 wrapped: the recipient's wrap, and the
+ * sender's own copy. `tags` ride on the rumor after its `p` tag, encrypted.
+ */
+export async function wrapDm(
+  signer: Signer, body: string, to: string, tags: string[][] = [],
+): Promise<{ toThem: NostrEvent; toMe: NostrEvent }> {
   const me = await signer.getPublicKey();
-  const rumor = { ...template, created_at: Math.floor(Date.now() / 1000), pubkey: me, id: "" };
+  const rumor = {
+    kind: 14, content: body, tags: [["p", to], ...tags],
+    created_at: Math.floor(Date.now() / 1000), pubkey: me, id: "",
+  };
   rumor.id = getEventHash(rumor);
   const seal = async (who: string) => signer.signEvent({
-    kind: 13, tags: [], pubkey: me,
+    kind: 13, tags: [],
     created_at: Math.floor(Date.now() / 1000) - Math.floor(Math.random() * TWO_DAYS_S),
-    content: await signer.nip44!.encrypt(who, JSON.stringify(rumor)),
+    content: await signer.nip44Encrypt(who, JSON.stringify(rumor)),
   });
   return { toThem: createWrap(await seal(to), to), toMe: createWrap(await seal(me), me) };
 }
@@ -130,17 +119,33 @@ async function poolPublish(wrap: NostrEvent, relays: readonly string[]): Promise
 export async function sendDm(opts: {
   to: string;
   body: string;
+  /** Who signs. Defaults to the session key, else a NIP-07 extension. */
+  signer?: Signer;
+  /** Private rumor tags, e.g. a courier reply's `e` tag. */
+  tags?: string[][];
+  /** Publish only here, with no inbox lookup. */
+  relays?: readonly string[];
+  /** Also send the sender's own copy (default true). */
+  copyToSelf?: boolean;
   /** Injected for tests; the real path fans out with a SimplePool. */
   publish?: Publish;
   lookup?: InboxLookup;
 }): Promise<DmResult> {
   const to = recipientPubkeyHex(opts.to);
-  const { toThem, toMe } = await wraps(opts.body, to);
+  const signer = opts.signer ?? defaultSigner();
+  if (!signer) throw new Error(translate("dm.noSigner"));
+  const { toThem, toMe } = await wrapDm(signer, opts.body, to, opts.tags);
   const publish = opts.publish ?? poolPublish;
+  const copy = opts.copyToSelf ?? true;
+  if (opts.relays) {
+    const result = await publish(toThem, opts.relays);
+    if (copy) await publish(toMe, opts.relays).catch(() => undefined);
+    return result;
+  }
   const lookup = opts.lookup ?? inboxRelays;
-  const [theirs, mine] = await Promise.all([lookup(to), lookup(toMe.tags.find((t) => t[0] === "p")?.[1] ?? "")]);
+  const [theirs, mine] = await Promise.all([lookup(to), copy ? lookup(toMe.tags.find((t) => t[0] === "p")?.[1] ?? "") : []]);
   const relays = (extra: string[]) => [...new Set([...extra, ...DM_RELAYS])];
   const result = await publish(toThem, relays(theirs));
-  await publish(toMe, relays(mine)).catch(() => undefined);
+  if (copy) await publish(toMe, relays(mine)).catch(() => undefined);
   return result;
 }
