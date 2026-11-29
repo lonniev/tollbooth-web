@@ -4,7 +4,7 @@
   `https://courier.tollbooth-dpyc.com`, or a `courierOrigin` set in
   `configureTollbooth`, is rendered, and only when its fragment is a v1
   courier link (`safeCourierPageUrl`). The Nostr-client path is unchanged.
-  `NpubProofResult` includes `courier_url`. `proveStart` now returns
-  `{ nonce, courier_url? }` instead of the nonce string: a breaking change
-  for 4.6.0. Purser's `ProveAt` is the known in-tree caller and will need a
-  one-line follow-up when it bumps.
+  `NpubProofResult` includes `courier_url`. `proveStart` still returns the
+  nonce string. `proveStartWithLink` returns `{ nonce, courier_url? }` and
+  is what a page uses when it will offer the Courier link; `proveStart`
+  delegates to it.

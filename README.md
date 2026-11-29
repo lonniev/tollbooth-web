@@ -359,8 +359,9 @@ URL on `https://courier.tollbooth-dpyc.com`, or a `courierOrigin` passed to
 `configureTollbooth`, is rendered, and only when its fragment is a v1 courier
 link (`safeCourierPageUrl`). The Nostr-client path stays.
 
-`operatorClient().proveStart` returns `{ nonce, courier_url? }` (4.6.0;
-it used to return the nonce string).
+`operatorClient().proveStart` still returns the nonce string.
+`proveStartWithLink` returns `{ nonce, courier_url? }` when a page will
+offer "Open in browser"; `proveStart` delegates to it.
 
 ### Reading an npub
 

@@ -286,14 +286,28 @@ export interface OperatorClient {
   ): Promise<ToolAnswer<T>>;
   /** Whether this page's connection there proves `npub` (a signing key always does). */
   proves(npub: string): Promise<boolean>;
+  /** Connect as a holder there and DM `npub` a proof request; returns the nonce to collect. */
+  proveStart(npub: string, reason?: string): Promise<string>;
   /**
-   * Connect as a holder there and DM `npub` a proof request. Returns the nonce
-   * to collect and, when the operator sent one, a checked `courier_url` for
-   * the Courier page. Breaking in 4.6.0: this used to return the nonce string.
+   * The same request as `proveStart`, plus a checked `courier_url` when the
+   * operator sent one. Use this when the page will offer "Open in browser".
    */
-  proveStart(npub: string, reason?: string): Promise<ProveStartResult>;
+  proveStartWithLink(npub: string, reason?: string): Promise<ProveStartResult>;
   /** Collect the approval for `nonce`. Call once, after the patron approved the DM. */
   proveFinish(npub: string, nonce: string): Promise<void>;
+}
+
+/**
+ * The nonce from a `request_npub_proof` result, and a checked `courier_url`
+ * when the operator sent a safe one. `proveStartWithLink` uses this;
+ * `proveStart` returns only the nonce.
+ */
+export function proveStartFromProof(
+  r: { success?: boolean; nonce?: string; courier_url?: string; error?: string; message?: string },
+): ProveStartResult {
+  if (!r.success || !r.nonce) throw new Error(r.error ?? r.message ?? translate("client.proofNotSent"));
+  const courier_url = safeCourierPageUrl(r.courier_url) ?? undefined;
+  return courier_url ? { nonce: r.nonce, courier_url } : { nonce: r.nonce };
 }
 
 const operators = new Map<string, OperatorClient>();
@@ -418,7 +432,7 @@ export function operatorClient(url: string, options: OperatorClientOptions = {})
       const r = await call<{ status?: string }>("check_proof_status", { patron_npub: npub }, { bestEffort: true });
       return r.status === "valid";
     },
-    async proveStart(npub, reason) {
+    async proveStartWithLink(npub, reason) {
       if (!holder.isHolder()) {
         await holder.connect();
         // A session opened anonymously is not reused for a holder: start afresh.
@@ -430,9 +444,10 @@ export function operatorClient(url: string, options: OperatorClientOptions = {})
         "request_npub_proof",
         { patron_npub: npub, verify_at: globalThis.location.origin, ...(reason ? { reason } : {}) },
       );
-      if (!r.success || !r.nonce) throw new Error(r.error ?? r.message ?? translate("client.proofNotSent"));
-      const courier_url = safeCourierPageUrl(r.courier_url) ?? undefined;
-      return courier_url ? { nonce: r.nonce, courier_url } : { nonce: r.nonce };
+      return proveStartFromProof(r);
+    },
+    async proveStart(npub, reason) {
+      return (await op.proveStartWithLink(npub, reason)).nonce;
     },
     async proveFinish(npub, nonce) {
       const r = await call<{ success?: boolean; error?: string; message?: string }>(
