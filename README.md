@@ -395,6 +395,36 @@ before. It also takes `relays` (publish only there, no inbox lookup), `tags`
 (private rumor tags) and `copyToSelf`. `wrapDm` builds the two NIP-17 wraps
 without publishing.
 
+
+### PasskeySigner: a device key behind a passkey
+
+`PasskeySigner` keeps a Nostr key on this device, wrapped under a WebAuthn PRF
+passkey, for patrons with no Nostr client. It is the default signer of the
+Secure Courier page (courier.tollbooth-dpyc.com).
+
+- Enrol: `PasskeySigner.enroll({ channel })` generates a key and returns its
+  nsec once for the page to show, or `enroll({ channel, nsec })` imports one.
+  It creates a discoverable passkey for rpId `tollbooth-dpyc.com` with user
+  verification required and user.id = the pubkey.
+- Wrap: the passkey's PRF output, through HKDF-SHA256 (salt
+  `tollbooth-courier/kek/v1`), is a non-extractable AES-GCM-256 key. The nsec
+  is wrapped with a fresh IV and the pubkey bound in as AAD, and stored in
+  IndexedDB. Never published to a relay, never exported: losing the device or
+  the passkey loses this copy.
+- Unlock: `PasskeySigner.unlock({ channel })` asks for the passkey. The key is
+  decrypted only in the key-holder Worker, held for a short window (2 minutes
+  by default, 15 at most), then zero-filled; the next operation asks again.
+
+```ts
+import { PasskeySigner, workerChannel } from "@tollbooth-dpyc/web";
+
+const worker = new Worker(new URL("@tollbooth-dpyc/web/passkey-worker", import.meta.url), { type: "module" });
+const signer = await PasskeySigner.unlock({ channel: workerChannel(worker) });
+```
+
+`npm run test:e2e` runs it in Chromium with a virtual authenticator that has
+PRF (`npx playwright install chromium` first).
+
 ### Guided tour
 
 A page can walk itself through: small popovers in turn, each pointing at a

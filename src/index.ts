@@ -73,6 +73,21 @@ export {
   type Signer,
   type SignerKind,
 } from "./signer.ts";
+export { COURIER_RP_ID, KEK_SALT, type WrappedKey } from "./passkey/kek.ts";
+export {
+  createKeyHolder,
+  inThreadChannel,
+  MAX_UNLOCK_WINDOW_MS,
+  UNLOCK_WINDOW_MS,
+  workerChannel,
+  type HolderRequest,
+  type HolderResponse,
+  type KeyChannel,
+  type KeyHolder,
+} from "./passkey/keyHolder.ts";
+export { PasskeySigner, type PasskeyOptions } from "./passkey/passkeySigner.ts";
+export { indexedDbVault, memoryVault, type KeyVault, type VaultRecord } from "./passkey/vault.ts";
+export { PrfUnsupportedError, type Credentials } from "./passkey/webauthn.ts";
 export * from "./avatar.ts";
 export { isTransportFailure } from "./networkError.ts";
 export * from "./wallet.ts";
