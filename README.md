@@ -425,6 +425,33 @@ const signer = await PasskeySigner.unlock({ channel: workerChannel(worker) });
 `npm run test:e2e` runs it in Chromium with a virtual authenticator that has
 PRF (`npx playwright install chromium` first).
 
+
+### Secure Courier in the browser
+
+An operator's `open_channel` sends a Secure Courier request as a NIP-17 DM
+(and a NIP-04 twin), and may return a `courier_url` whose fragment holds hints
+only: `v`, `relay`, `nonce`, `op`, `to`, `svc`, `exp`. These read and answer
+that request with any `Signer`:
+
+- `parseCourierLink(url)`: the hints, checked for shape; nothing in them is
+  trusted
+- `findCourierRequest({ link, signer })`: DMs to the signer on the link's
+  relay, opened (`openDm`: gift wrap → seal → rumor, or kind 4), until one
+  carries the link's nonce
+- `readCourierRequest(dm, patronNpub, operatorNpub)`: the `form` rumor tag
+  (`parseCourierForm`, JSON Schema 2020-12, credentials or approval) and the
+  `attestation` tag (`verifyProvenanceAttestation`, the same checks as
+  tollbooth-dpyc's `verify_provenance_attestation`; `fromLinkedOperator` says
+  the link's operator signed it)
+- `sendCourierReply({ request, values, signer })`: `buildCourierReply`'s JSON
+  object (what tollbooth-dpyc's `_parse_reply` reads), NIP-17 wrapped to the
+  request's sender, on the rendezvous relay only, quoting the request in an
+  `e` tag
+
+All of it is optional for the patron: a full Nostr client (Pricing Studio,
+Amber, Clave) answers the same DM unchanged. `fixtures/courier/` holds the
+contract fixtures from tollbooth-dpyc and says how to refresh them.
+
 ### Guided tour
 
 A page can walk itself through: small popovers in turn, each pointing at a

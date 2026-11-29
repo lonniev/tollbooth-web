@@ -1,0 +1,48 @@
+{
+  "_provenance": "generate_wire.py against tollbooth-dpyc 5c2d2fc",
+  "cases": [
+    {
+      "form": "credential_form.json",
+      "values": {
+        "app_key": "AK-1\nline two",
+        "secret": "s\"q\\uote ✓",
+        "account_label": ""
+      },
+      "reply": "{\"app_key\":\"AK-1\\nline two\",\"secret\":\"s\\\"q\\\\uote ✓\",\"nonce\":\"bold-hawk-42\",\"rendezvous_relay\":\"wss://relay.example\"}",
+      "parsed": {
+        "app_key": "AK-1\nline two",
+        "secret": "s\"q\\uote ✓",
+        "nonce": "bold-hawk-42",
+        "rendezvous_relay": "wss://relay.example"
+      }
+    },
+    {
+      "form": "approval.json",
+      "values": {
+        "confirm": "yes",
+        "cache_duration": "1d"
+      },
+      "reply": "{\"confirm\":\"yes\",\"cache_duration\":\"1d\",\"nonce\":\"bold-hawk-42\",\"rendezvous_relay\":\"wss://relay.example\"}",
+      "parsed": {
+        "confirm": "yes",
+        "cache_duration": "1d",
+        "nonce": "bold-hawk-42",
+        "rendezvous_relay": "wss://relay.example"
+      }
+    },
+    {
+      "form": "peer_grant.json",
+      "values": {
+        "confirm": "ok",
+        "allow_for": "30d"
+      },
+      "reply": "{\"confirm\":\"ok\",\"allow_for\":\"30d\",\"nonce\":\"bold-hawk-42\",\"rendezvous_relay\":\"wss://relay.example\"}",
+      "parsed": {
+        "confirm": "ok",
+        "allow_for": "30d",
+        "nonce": "bold-hawk-42",
+        "rendezvous_relay": "wss://relay.example"
+      }
+    }
+  ]
+}

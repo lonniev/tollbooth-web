@@ -88,6 +88,36 @@ export {
 export { PasskeySigner, type PasskeyOptions } from "./passkey/passkeySigner.ts";
 export { indexedDbVault, memoryVault, type KeyVault, type VaultRecord } from "./passkey/vault.ts";
 export { PrfUnsupportedError, type Credentials } from "./passkey/webauthn.ts";
+export {
+  MAX_PROOF_JSON_BYTES,
+  PROOF_EVENT_KIND,
+  PROVENANCE_ATTESTATION_TOOL,
+  verifyProvenanceAttestation,
+  type AttestationReason,
+  type AttestationVerdict,
+} from "./courier/attestation.ts";
+export {
+  buildCourierReply,
+  COURIER_FORM_DIALECT,
+  COURIER_KINDS,
+  CourierFormError,
+  initialValues,
+  parseCourierForm,
+  type CourierField,
+  type CourierForm,
+  type CourierKind,
+} from "./courier/form.ts";
+export {
+  CourierLinkError,
+  findCourierRequest,
+  parseCourierLink,
+  readCourierRequest,
+  sendCourierReply,
+  type CourierLink,
+  type CourierRequest,
+  type QueryRelay,
+} from "./courier/request.ts";
+export { DmOpenError, openDm, type OpenedDm } from "./courier/unwrap.ts";
 export * from "./avatar.ts";
 export { isTransportFailure } from "./networkError.ts";
 export * from "./wallet.ts";
