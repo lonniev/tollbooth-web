@@ -374,6 +374,27 @@ isNpub(text);           // boolean
 const hex = npubToHex(npub); // throws on anything but an exact npub
 ```
 
+
+### Signers
+
+A `Signer` is whatever holds the patron's key: it signs, and encrypts and
+decrypts NIP-44 (NIP-04 decrypt where it can, for legacy kind-4 DMs). One
+interface, several holders:
+
+- `sessionKeySigner()`: the browser-held session nsec, read on each call so
+  sign-out stops it at once
+- `nip07Signer()`: a browser extension at `window.nostr`; `null` when it cannot
+  encrypt NIP-44
+- `nip46Signer(bunker)` / `connectBunker("bunker://…", clientKey)`: a remote
+  bunker such as Amber, Clave or Pricing Studio; the key stays there
+- `secretKeySigner(bytes)`: a key held in memory, for tests and one-shot tools
+
+`defaultSigner()` is the session key, else a NIP-44 extension, else `null`.
+`sendDm` takes an optional `signer`; without one it uses `defaultSigner()`, as
+before. It also takes `relays` (publish only there, no inbox lookup), `tags`
+(private rumor tags) and `copyToSelf`. `wrapDm` builds the two NIP-17 wraps
+without publishing.
+
 ### Guided tour
 
 A page can walk itself through: small popovers in turn, each pointing at a
