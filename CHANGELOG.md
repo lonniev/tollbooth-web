@@ -2,6 +2,21 @@
 
 Changes not yet released live in `changelog.d/`, one file per change — see the README there for why, and `scripts/changelog.py` for what folds them in at release time.
 
+## [4.6.0] — 2026-11-29
+
+### Changed
+
+- The shared sign-in gate (`NpubGate`) shows an "Open in browser" link next
+  to the session phrase when `request_npub_proof` returns a `courier_url`.
+  The link opens in a new tab. Only an https URL on
+  `https://courier.tollbooth-dpyc.com`, or a `courierOrigin` set in
+  `configureTollbooth`, is rendered, and only when its fragment is a v1
+  courier link (`safeCourierPageUrl`). The Nostr-client path is unchanged.
+  `NpubProofResult` includes `courier_url`. `proveStart` still returns the
+  nonce string. `proveStartWithLink` returns `{ nonce, courier_url? }` and
+  is what a page uses when it will offer the Courier link; `proveStart`
+  delegates to it.
+
 ## [4.5.0] — 2026-11-29
 
 ### Added
