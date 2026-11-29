@@ -18,6 +18,7 @@ import { debugPush, redact } from "./debugLog.ts";
 import { holderConnection, isHolder, type HolderConnection } from "./holder.ts";
 import { translate } from "./i18n/index.ts";
 import { forgetRecentLogin, getStoredNpub } from "./identity.ts";
+import { safeCourierPageUrl } from "./courier/request.ts";
 import { isTransportFailure, NetworkError } from "./networkError.ts";
 import { signingFetch, signRequest, signsForSignedInNpub } from "./requestSigning.ts";
 import { getSessionNsecBytes } from "./sessionNsec.ts";
@@ -266,6 +267,12 @@ async function invoke<T>(target: Target, args: Record<string, unknown>, opts: Ca
  * A call carries only the arguments it is given: pass `npub` to a tool that
  * takes one.
  */
+/** The nonce to collect, and a Courier page link when the operator sent a safe one. */
+export interface ProveStartResult {
+  nonce: string;
+  courier_url?: string;
+}
+
 export interface OperatorClient {
   /** The MCP endpoint, e.g. "https://goodearth-mcp.fastmcp.app/mcp". */
   readonly url: string;
@@ -281,8 +288,26 @@ export interface OperatorClient {
   proves(npub: string): Promise<boolean>;
   /** Connect as a holder there and DM `npub` a proof request; returns the nonce to collect. */
   proveStart(npub: string, reason?: string): Promise<string>;
+  /**
+   * The same request as `proveStart`, plus a checked `courier_url` when the
+   * operator sent one. Use this when the page will offer "Open in browser".
+   */
+  proveStartWithLink(npub: string, reason?: string): Promise<ProveStartResult>;
   /** Collect the approval for `nonce`. Call once, after the patron approved the DM. */
   proveFinish(npub: string, nonce: string): Promise<void>;
+}
+
+/**
+ * The nonce from a `request_npub_proof` result, and a checked `courier_url`
+ * when the operator sent a safe one. `proveStartWithLink` uses this;
+ * `proveStart` returns only the nonce.
+ */
+export function proveStartFromProof(
+  r: { success?: boolean; nonce?: string; courier_url?: string; error?: string; message?: string },
+): ProveStartResult {
+  if (!r.success || !r.nonce) throw new Error(r.error ?? r.message ?? translate("client.proofNotSent"));
+  const courier_url = safeCourierPageUrl(r.courier_url) ?? undefined;
+  return courier_url ? { nonce: r.nonce, courier_url } : { nonce: r.nonce };
 }
 
 const operators = new Map<string, OperatorClient>();
@@ -407,7 +432,7 @@ export function operatorClient(url: string, options: OperatorClientOptions = {})
       const r = await call<{ status?: string }>("check_proof_status", { patron_npub: npub }, { bestEffort: true });
       return r.status === "valid";
     },
-    async proveStart(npub, reason) {
+    async proveStartWithLink(npub, reason) {
       if (!holder.isHolder()) {
         await holder.connect();
         // A session opened anonymously is not reused for a holder: start afresh.
@@ -415,12 +440,14 @@ export function operatorClient(url: string, options: OperatorClientOptions = {})
         client = null;
         void stale?.close().catch(() => {});
       }
-      const r = await call<{ success?: boolean; nonce?: string; error?: string; message?: string }>(
+      const r = await call<{ success?: boolean; nonce?: string; courier_url?: string; error?: string; message?: string }>(
         "request_npub_proof",
         { patron_npub: npub, verify_at: globalThis.location.origin, ...(reason ? { reason } : {}) },
       );
-      if (!r.success || !r.nonce) throw new Error(r.error ?? r.message ?? translate("client.proofNotSent"));
-      return r.nonce;
+      return proveStartFromProof(r);
+    },
+    async proveStart(npub, reason) {
+      return (await op.proveStartWithLink(npub, reason)).nonce;
     },
     async proveFinish(npub, nonce) {
       const r = await call<{ success?: boolean; error?: string; message?: string }>(

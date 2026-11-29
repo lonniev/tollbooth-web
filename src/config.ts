@@ -40,11 +40,17 @@ export interface TollboothConfig {
   avatarChoices?: string[];
   /** How long a page sits untouched before its guided tour is offered, in ms. Defaults to 10 s. */
   tourIdleMs?: number;
+  /**
+   * Origin of the Courier web client offered as "Open in browser" on sign-in.
+   * Must be https. Defaults to https://courier.tollbooth-dpyc.com.
+   */
+  courierOrigin?: string;
 }
 
 interface Resolved
-  extends Required<Omit<TollboothConfig, "extraBootstrapTools" | "quietTools" | "avatarChoices" | "tourIdleMs" | "operatorUrl">> {
+  extends Required<Omit<TollboothConfig, "extraBootstrapTools" | "quietTools" | "avatarChoices" | "tourIdleMs" | "operatorUrl" | "courierOrigin">> {
   operatorUrl?: string;
+  courierOrigin?: string;
   extraBootstrapTools: string[];
   quietTools: string[];
   avatarChoices?: string[];
@@ -63,6 +69,7 @@ export function configureTollbooth(config: TollboothConfig): void {
     storagePrefix: config.storagePrefix ?? config.slug,
     mcpUrl: config.mcpUrl,
     operatorUrl: config.operatorUrl,
+    courierOrigin: config.courierOrigin,
     extraBootstrapTools: config.extraBootstrapTools ?? [],
     quietTools: config.quietTools ?? [],
     avatarChoices: config.avatarChoices,

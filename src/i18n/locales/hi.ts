@@ -27,6 +27,8 @@ const hi: Translation = {
   "signin.sent.fingerprint": "भेजने वाले की पहचान-छाप: <mono>🔒 {{hash}}</mono>",
   "signin.code.label": "पुष्टि कोड",
   "signin.code.explain": "यही कोड संदेश में भी दिखेगा। <b>कोड मिलें तभी मंज़ूर करो।</b> अगर कोड अलग हों — या संदेश तुम्हें इस साइट के अलावा कहीं और भेजे — तो जवाब न दो।",
+  "signin.courier.open": "ब्राउज़र में खोलो",
+  "signin.courier.explain": "Nostr क्लाइंट के बिना भी ब्राउज़र में जवाब दे सकते हो।",
   "signin.checking": "जाँच रहे हैं…",
   "signin.verify": "मैंने जवाब दे दिया — जाँचो",
   "signin.resend": "फिर भेजो",

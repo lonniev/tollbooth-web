@@ -36,6 +36,8 @@ export const en = {
   "signin.sent.fingerprint": "Sender fingerprint: <mono>🔒 {{hash}}</mono>",
   "signin.code.label": "Confirmation code",
   "signin.code.explain": "The same code appears in the message. <b>Approve it only if the codes match.</b> If they differ — or the message points you somewhere other than this site — do not reply.",
+  "signin.courier.open": "Open in browser",
+  "signin.courier.explain": "You can also answer in your browser, with no Nostr client.",
   "signin.checking": "Checking…",
   "signin.verify": "I've replied — verify",
   "signin.resend": "Resend",

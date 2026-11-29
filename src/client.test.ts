@@ -1,6 +1,9 @@
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
 import { test } from "node:test";
-import { operatorBase, prefixFromTools, remoteFetch, takesNoNpub, toolNameUnder } from "./client.ts";
+import { operatorBase, prefixFromTools, proveStartFromProof, remoteFetch, takesNoNpub, toolNameUnder } from "./client.ts";
+
+const wire = JSON.parse(readFileSync(new URL("../fixtures/courier/wire.json", import.meta.url), "utf8"));
 
 test("the Oracle's tools never get the caller's npub", () => {
   assert.equal(takesNoNpub("oracle_lightning_wallets"), true);
@@ -68,4 +71,26 @@ test("a remote holder carries its own bearer, never this site's", async () => {
 test("an operator's OAuth lives at its origin, beside /mcp", () => {
   assert.equal(operatorBase("https://goodearth-mcp.fastmcp.app/mcp"), "https://goodearth-mcp.fastmcp.app");
   assert.equal(operatorBase("https://x.example/mcp/"), "https://x.example");
+});
+
+test("proveStartFromProof keeps a safe courier_url and drops an unsafe one", () => {
+  const good = wire.courier_url;
+  assert.deepEqual(
+    proveStartFromProof({ success: true, nonce: wire.nonce, courier_url: good }),
+    { nonce: wire.nonce, courier_url: good },
+  );
+  const evil = "https://evil.example/" + good.slice(good.indexOf("#"));
+  assert.deepEqual(proveStartFromProof({ success: true, nonce: wire.nonce, courier_url: evil }), { nonce: wire.nonce });
+  assert.deepEqual(proveStartFromProof({ success: true, nonce: wire.nonce }), { nonce: wire.nonce });
+});
+
+test("proveStartFromProof refuses a failed or nonce-less proof", () => {
+  assert.throws(() => proveStartFromProof({ success: false, error: "busy" }), /busy/);
+  assert.throws(() => proveStartFromProof({ success: true }), /The proof request was not sent/);
+});
+
+test("proveStart is only the nonce from that result, so existing callers stay compatible", () => {
+  const withLink = proveStartFromProof({ success: true, nonce: wire.nonce, courier_url: wire.courier_url });
+  assert.equal(withLink.nonce, wire.nonce);
+  assert.equal(typeof withLink.nonce, "string");
 });

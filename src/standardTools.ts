@@ -75,6 +75,8 @@ export interface NpubProofResult {
   message?: string;
   /** From `request_npub_proof`: the phrase the DM shows; it names the reply. */
   nonce?: string;
+  /** From `request_npub_proof`: the Courier page link, when the operator sent one. */
+  courier_url?: string;
   /** From `receive_npub_proof`: the operator now holds the npub for this tab's connection. */
   held_by_connection?: boolean;
   expires_in_seconds?: number;

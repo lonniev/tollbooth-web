@@ -12,6 +12,7 @@ export {
   ProofRequiredError,
   type CallOptions,
   type OperatorClient,
+  type ProveStartResult,
   type ToolAnswer,
 } from "./client.ts";
 export type { ImageBlock } from "./toolResult.ts";
@@ -111,9 +112,12 @@ export {
 export {
   CourierLinkError,
   CourierUnverifiedError,
+  courierPageOrigin,
+  DEFAULT_COURIER_ORIGIN,
   findCourierRequest,
   parseCourierLink,
   readCourierRequest,
+  safeCourierPageUrl,
   sendCourierReply,
   type CourierLink,
   type CourierRequest,
