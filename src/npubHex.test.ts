@@ -3,7 +3,7 @@ import { describe, it } from "node:test";
 import { getPublicKey, nip19 } from "nostr-tools";
 
 import { recipientPubkeyHex } from "./nostrDm.ts";
-import { nip05Names } from "./npubInput.ts";
+import { isNpub, nip05Names, NotAnNpubError, npubToHex } from "./npubInput.ts";
 
 /** Every shape of text a site has been handed where an npub belongs. NSEC is NPUB's own secret key. */
 const SECRET = new Uint8Array(32).fill(7);
@@ -74,5 +74,57 @@ describe("the npub decodes the SDK made before npubToHex", () => {
       nostrUri: false, badChecksum: false, nsec: false, note: false, nprofile: false, npub33Bytes: false,
       npub31Bytes: false, truncated: false, empty: false, null: false,
     });
+  });
+});
+
+describe("npubToHex", () => {
+  it("reads an exact npub, all-lowercase or all-uppercase, and nothing more forgiving", () => {
+    /** Text that is not bech32 gets nostr-tools' own message, passed through unchanged. */
+    const asNostrTools = (text: unknown) => {
+      try {
+        nip19.decode(text as string);
+        return "decodes";
+      } catch (e) {
+        return `throws ${(e as Error).message}`;
+      }
+    };
+    const notAnNpub = (name: string) => `throws Not an npub: ${(INPUTS[name] as string).slice(0, 24)}`;
+    assert.deepEqual(outcomes(npubToHex), {
+      valid: HEX,
+      uppercase: HEX,
+      mixedCase: asNostrTools(INPUTS.mixedCase),
+      hex: asNostrTools(INPUTS.hex),
+      leadingSpace: asNostrTools(INPUTS.leadingSpace),
+      trailingWhitespace: asNostrTools(INPUTS.trailingWhitespace),
+      nostrUri: asNostrTools(INPUTS.nostrUri),
+      badChecksum: asNostrTools(INPUTS.badChecksum),
+      nsec: notAnNpub("nsec"),
+      note: notAnNpub("note"),
+      nprofile: notAnNpub("nprofile"),
+      npub33Bytes: notAnNpub("npub33Bytes"),
+      npub31Bytes: notAnNpub("npub31Bytes"),
+      truncated: asNostrTools(INPUTS.truncated),
+      empty: asNostrTools(INPUTS.empty),
+      null: asNostrTools(INPUTS.null),
+    });
+  });
+
+  it("refuses an nsec with its own error rather than decoding the secret, so a site can word it", () => {
+    assert.throws(() => npubToHex(INPUTS.nsec as string), NotAnNpubError);
+    assert.throws(() => npubToHex(INPUTS.badChecksum as string), (e) => !(e instanceof NotAnNpubError));
+  });
+});
+
+describe("isNpub", () => {
+  it("is true exactly where npubToHex reads the text", () => {
+    for (const [name, text] of Object.entries(INPUTS)) {
+      let reads = true;
+      try {
+        npubToHex(text as string);
+      } catch {
+        reads = false;
+      }
+      assert.equal(isNpub(text as string), reads, name);
+    }
   });
 });

@@ -18,6 +18,43 @@ export type NpubReading =
   | { problem: "empty" | "secret" | "notNpub" };
 
 const HEX_KEY = /^[0-9a-f]{64}$/i;
+
+/**
+ * Thrown by `npubToHex` for bech32 that reads cleanly but is not an npub of a
+ * 32-byte key: an nsec, a note, an nprofile, or an npub of the wrong length.
+ */
+export class NotAnNpubError extends Error {
+  constructor(text: string) {
+    super(`Not an npub: ${text.slice(0, 24)}`);
+    this.name = "NotAnNpubError";
+  }
+}
+
+/**
+ * The 64-hex public key an exact `npub1…` names. Strict where `npubFromInput`
+ * is forgiving: nothing is trimmed, and no `nostr:`, hex key, nprofile or NIP-05
+ * address is read as one. An all-uppercase npub is accepted, as bech32 allows
+ * and as the front ends always have; mixed case is not.
+ *
+ * Text that is not bech32 at all throws nostr-tools' own error, which says what
+ * is wrong (checksum, letter, case). Bech32 of any other kind or length throws
+ * `NotAnNpubError`, so a caller can word that case itself.
+ */
+export function npubToHex(text: string): string {
+  const decoded = nip19.decode(text);
+  if (decoded.type === "npub" && HEX_KEY.test(decoded.data)) return decoded.data;
+  throw new NotAnNpubError(text);
+}
+
+/** True when `npubToHex` would read the text: an exact npub of a 32-byte key. */
+export function isNpub(text: string): boolean {
+  try {
+    npubToHex(text);
+    return true;
+  } catch {
+    return false;
+  }
+}
 /** name@domain, as NIP-05 allows: a local part of a-z0-9-_. and a dotted domain. */
 const ADDRESS = /^([a-z0-9._-]+)@((?:[a-z0-9-]+\.)+[a-z]{2,})$/i;
 
@@ -76,8 +113,7 @@ export async function nip05Names(address: string, npub: string, fetcher: Fetch =
   const key = await resolveNip05(address, fetcher);
   if (!key) return false;
   try {
-    const d = nip19.decode(npub);
-    return d.type === "npub" && d.data === key;
+    return npubToHex(npub) === key;
   } catch {
     return false;
   }
