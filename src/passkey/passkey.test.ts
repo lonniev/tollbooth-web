@@ -15,7 +15,7 @@ import { PrfUnsupportedError, toBase64Url, type Credentials } from "./webauthn.t
 type Opts = { publicKey: Record<string, unknown> & { extensions?: { prf?: { eval?: { first: ArrayBuffer } } } } };
 
 /** A platform authenticator: discoverable credentials with an hmac-secret style PRF. */
-function authenticator(cfg: { prf?: boolean; prfOnCreate?: boolean; pick?: number } = {}) {
+function authenticator(cfg: { prf?: boolean; prfOnCreate?: boolean | "false" | "omit"; pick?: number } = {}) {
   const creds: { id: Uint8Array; rpId: string; user: Uint8Array; secret: Uint8Array }[] = [];
   const seen = { creates: [] as Opts[], gets: [] as Opts[] };
   const prfOut = (secret: Uint8Array, o: Opts) => {
@@ -29,7 +29,11 @@ function authenticator(cfg: { prf?: boolean; prfOnCreate?: boolean; pick?: numbe
       const pk = o.publicKey as { rp: { id: string }; user: { id: ArrayBuffer } };
       const c = { id: crypto.getRandomValues(new Uint8Array(16)), rpId: pk.rp.id, user: new Uint8Array(pk.user.id), secret: crypto.getRandomValues(new Uint8Array(32)) };
       creds.push(c);
-      const prf = cfg.prf === false ? { enabled: false } : cfg.prfOnCreate === false ? { enabled: true } : { enabled: true, results: { first: prfOut(c.secret, o) } };
+      const prf = cfg.prf === false ? { enabled: false }
+        : cfg.prfOnCreate === false ? { enabled: true }
+        : cfg.prfOnCreate === "false" ? { enabled: false }
+        : cfg.prfOnCreate === "omit" ? {}
+        : { enabled: true, results: { first: prfOut(c.secret, o) } };
       return { rawId: c.id.buffer, response: {}, getClientExtensionResults: () => ({ prf }) } as unknown as Credential;
     },
     get: async (options) => {
@@ -132,6 +136,9 @@ describe("PasskeySigner", () => {
     assert.equal(pk.rp.id, COURIER_RP_ID);
     assert.equal(bytesToHex(new Uint8Array(pk.user.id)), signer.pubkey);
     assert.deepEqual(pk.authenticatorSelection, { residentKey: "required", requireResidentKey: true, userVerification: "required" });
+    const created = a.seen.creates[0].publicKey as Record<string, unknown>;
+    assert.equal("authenticatorAttachment" in created, false);
+    assert.equal("hints" in created, false);
     assert.deepEqual(new Uint8Array(a.seen.creates[0].publicKey.extensions!.prf!.eval!.first), PRF_INPUT);
 
     const [record] = await vault.list();
@@ -166,9 +173,11 @@ describe("PasskeySigner", () => {
     await first.signer.lock();
     const again = await PasskeySigner.unlock({ channel: inThreadChannel(), vault, credentials: a.credentials });
     assert.equal(again.pubkey, first.signer.pubkey);
-    const allowed = (a.seen.gets.at(-1)!.publicKey as { allowCredentials: unknown[]; userVerification: string });
+    const allowed = (a.seen.gets.at(-1)!.publicKey as { allowCredentials: unknown[]; userVerification: string; hints?: unknown; authenticatorAttachment?: unknown });
     assert.equal(allowed.userVerification, "required");
-    assert.equal(allowed.allowCredentials.length, 1);
+    assert.equal(allowed.allowCredentials.length, 0);
+    assert.equal("hints" in allowed, false);
+    assert.equal("authenticatorAttachment" in allowed, false);
     assert.ok(verifyEvent(await again.signEvent({ kind: 1, created_at: 1, tags: [], content: "x" })));
   });
 
@@ -191,12 +200,37 @@ describe("PasskeySigner", () => {
     await assert.rejects(PasskeySigner.unlock({ channel: inThreadChannel(), vault: memoryVault(), credentials: a.credentials }), /No passkey key/);
   });
 
+  it("enrols when create reports prf.enabled false but get yields PRF", async () => {
+    const a = authenticator({ prfOnCreate: "false" });
+    const { signer } = await PasskeySigner.enroll({ channel: inThreadChannel(), vault: memoryVault(), credentials: a.credentials });
+    assert.ok(signer.pubkey);
+    assert.equal(a.seen.gets.length, 1);
+    const get = a.seen.gets[0].publicKey as { allowCredentials: { id: ArrayBuffer }[] };
+    assert.equal(get.allowCredentials.length, 1);
+    assert.equal(bytesToHex(new Uint8Array(get.allowCredentials[0].id)), bytesToHex(a.creds[0].id));
+    assert.ok(verifyEvent(await signer.signEvent({ kind: 1, created_at: 1, tags: [], content: "x" })));
+  });
+
+  it("enrols when create omits prf.enabled and results, and get yields PRF", async () => {
+    const a = authenticator({ prfOnCreate: "omit" });
+    const { signer } = await PasskeySigner.enroll({ channel: inThreadChannel(), vault: memoryVault(), credentials: a.credentials });
+    assert.equal(a.seen.gets.length, 1);
+    const get = a.seen.gets[0].publicKey as { allowCredentials: unknown[] };
+    assert.equal(get.allowCredentials.length, 1);
+    assert.ok(verifyEvent(await signer.signEvent({ kind: 1, created_at: 1, tags: [], content: "x" })));
+  });
+
   it("without PRF, enrolment fails plainly and leaves no key behind", async () => {
     const holder = createKeyHolder();
+    const a = authenticator({ prf: false });
+    const vault = memoryVault();
     await assert.rejects(
-      PasskeySigner.enroll({ channel: inThreadChannel(holder), vault: memoryVault(), credentials: authenticator({ prf: false }).credentials }),
+      PasskeySigner.enroll({ channel: inThreadChannel(holder), vault, credentials: a.credentials }),
       PrfUnsupportedError,
     );
+    assert.equal(a.seen.creates.length, 1);
+    assert.equal(a.seen.gets.length, 1, "get is tried even when create reported enabled false");
+    assert.deepEqual(await vault.list(), []);
     const sealed = await holder.handle({ op: "seal", prf: new Uint8Array(32) });
     assert.equal(sealed.ok ? null : sealed.code, "nothing-staged");
   });

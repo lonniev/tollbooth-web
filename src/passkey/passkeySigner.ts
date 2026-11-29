@@ -106,7 +106,10 @@ export class PasskeySigner implements Signer {
 
   async #unlockFrom(records: VaultRecord[]): Promise<PasskeySigner> {
     const o = this.#o;
-    const got = await evaluatePrf({ credentials: o.credentials, rpId: o.rpId, credentialIds: records.map((r) => r.credentialId) });
+    // Empty allowCredentials: the OS lists every discoverable passkey for
+    // this rpId (Apple Passwords, 1Password, and others). We then keep only
+    // a credential whose wrap is stored here.
+    const got = await evaluatePrf({ credentials: o.credentials, rpId: o.rpId });
     const record = records.find((r) => r.credentialId === got.credentialId);
     if (!record || (got.pubkey && got.pubkey !== record.pubkey)) {
       got.prf.fill(0);

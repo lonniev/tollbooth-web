@@ -8,7 +8,7 @@ import { finalizeEvent, generateSecretKey, getPublicKey, nip19, nip44, type Even
 import { createRumor, createSeal, unwrapEvent } from "nostr-tools/nip59";
 import { secretKeySigner } from "../signer.ts";
 import { verifyProvenanceAttestation } from "./attestation.ts";
-import { buildCourierReply, CourierFormError, initialValues, isRelayUrl, parseCourierForm } from "./form.ts";
+import { approvalValues, buildCourierReply, CourierFormError, fieldChoices, initialValues, isChoiceField, isRelayUrl, parseCourierForm } from "./form.ts";
 import { configureTollbooth } from "../config.ts";
 import {
   CourierLinkError, CourierUnverifiedError, courierPageOrigin, DEFAULT_COURIER_ORIGIN,
@@ -62,6 +62,30 @@ describe("the golden forms", () => {
     assert.throws(() => parseCourierForm(bad((f) => { f.properties.rendezvous_relay.const = "ws://relay.example"; })), /wss:\/\//);
     assert.throws(() => parseCourierForm(bad((f) => { f.properties.confirm.type = "number"; })), /not a text field/);
     assert.throws(() => parseCourierForm(bad((f) => { f["x-peer-npub"] = "a"; f["x-patron-npub"] = "b"; })), /never both/);
+  });
+});
+
+
+describe("an approval's reply, as Pricing Studio answers it", () => {
+  it("hides non-choice fields behind 'approved' and keeps the chosen duration, or its default", () => {
+    const form = parseCourierForm(fixture("approval.json"));
+    assert.equal(isChoiceField(form.fields[0]), false);
+    assert.equal(isChoiceField(form.fields[1]), true);
+    assert.deepEqual(fieldChoices(form.fields[1]), ["2h", "1d", "1w", "30d"]);
+    assert.deepEqual(approvalValues(form, {}), { confirm: "approved", cache_duration: "2h" });
+    assert.deepEqual(approvalValues(form, { cache_duration: "1d" }), { confirm: "approved", cache_duration: "1d" });
+    const reply = JSON.parse(buildCourierReply(form, approvalValues(form, { cache_duration: "1w" })));
+    assert.equal(reply.confirm, "approved");
+    assert.equal(reply.cache_duration, "1w");
+    assert.equal(reply.nonce, "bold-hawk-42");
+  });
+
+  it("reads enum values as choices, after examples, each once", () => {
+    const raw = structuredClone(fixture("approval.json"));
+    raw.properties.cache_duration.enum = ["2h", "90d", "unlimited"];
+    const form = parseCourierForm(raw);
+    assert.deepEqual(form.fields[1].enum, ["2h", "90d", "unlimited"]);
+    assert.deepEqual(fieldChoices(form.fields[1]), ["2h", "1d", "1w", "30d", "90d", "unlimited"]);
   });
 });
 

@@ -41,6 +41,11 @@ export {
   type PatronFundingStatusProps,
 } from "./FundingStatus.tsx";
 export { default as NpubGate, type NpubGateClassNames, type NpubGateProps } from "./NpubGate.tsx";
+export {
+  default as CourierForm,
+  type CourierFormClassNames,
+  type CourierFormProps,
+} from "./CourierForm.tsx";
 export { default as SignInSteps, type SignInStepsClassNames, type SignInStepsProps } from "./SignInSteps.tsx";
 export {
   gateStage,

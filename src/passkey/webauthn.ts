@@ -69,13 +69,18 @@ export async function createPasskey(opts: {
       user: { id: hexToBytes(opts.pubkey).buffer as ArrayBuffer, name: opts.userName, displayName: opts.userName },
       challenge: challenge(),
       pubKeyCredParams: [{ type: "public-key", alg: -7 }, { type: "public-key", alg: -257 }],
+      // Discoverable, UV required (the PRF is the UV hmac-secret). No
+      // authenticatorAttachment or hints: the OS sheet may offer every
+      // provider on the device (Apple Passwords, 1Password, and others).
       authenticatorSelection: { residentKey: "required", requireResidentKey: true, userVerification: "required" },
       extensions: { prf: { eval: { first: prfInput() } } } as AuthenticationExtensionsClientInputs,
     },
   }) as PublicKeyCredential | null;
   if (!cred) throw new Error("No passkey was created.");
   const prf = prfOf(cred);
-  if (prf.enabled === false) throw new PrfUnsupportedError();
+  // enabled===false, or a missing flag, only means create did not evaluate
+  // PRF. Some providers still yield results on get(); the caller must try
+  // evaluatePrf for this credential and throw only when that also has none.
   return { credentialId: toBase64Url(new Uint8Array(cred.rawId)), prf: prf.first };
 }
 
@@ -88,7 +93,9 @@ export interface PrfAssertion {
 
 /**
  * Ask the patron to verify with a passkey and return its PRF output. With no
- * `credentialIds` the browser offers every discoverable passkey for `rpId`.
+ * `credentialIds` (or an empty list) allowCredentials is empty, so the OS
+ * sheet lists every discoverable passkey for `rpId` — whatever providers the
+ * user has on the device. After create(), pass only the new credential's id.
  */
 export async function evaluatePrf(opts: {
   credentials: Credentials;
@@ -103,6 +110,7 @@ export async function evaluatePrf(opts: {
       allowCredentials: (opts.credentialIds ?? []).map((id) => ({
         type: "public-key" as const, id: fromBase64Url(id).buffer as ArrayBuffer,
       })),
+      // No hints and no authenticatorAttachment: do not exclude a provider.
       extensions: { prf: { eval: { first: prfInput() } } } as AuthenticationExtensionsClientInputs,
     },
   }) as PublicKeyCredential | null;
