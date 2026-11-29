@@ -2,6 +2,20 @@
 
 Changes not yet released live in `changelog.d/`, one file per change — see the README there for why, and `scripts/changelog.py` for what folds them in at release time.
 
+## [4.5.0] — 2026-11-29
+
+### Added
+
+- Secure Courier in the browser: `parseCourierLink` reads a `courier_url`'s hints; `findCourierRequest` and `openDm` find and open the request on its relay (NIP-17 gift wrap or NIP-04) with any `Signer`; `parseCourierForm` reads its JSON Schema form; `verifyProvenanceAttestation` checks the operator's attestation as tollbooth-dpyc does; `buildCourierReply` and `sendCourierReply` answer it with the JSON object tollbooth-dpyc's `_parse_reply` reads, on the rendezvous relay only. Contract tests run against tollbooth-dpyc's golden forms and a real request and replies it generated (`fixtures/courier/`). Full Nostr clients answer the same request as before.
+
+- `Signer`: one interface for whatever holds the patron's key, with `sessionKeySigner`, `nip07Signer`, `nip46Signer` / `connectBunker` (a NIP-46 bunker through nostr-tools' `BunkerSigner`) and `secretKeySigner`; `defaultSigner()` picks the session key, else a NIP-44 extension. `sendDm` takes an optional `signer`, plus `relays`, `tags` and `copyToSelf`; `wrapDm` builds the NIP-17 wraps without publishing. With no new options, `sendDm` sends as before. The groundwork for Secure Courier in the browser.
+
+- `PasskeySigner`: a Nostr key kept on this device behind a WebAuthn PRF passkey (rpId `tollbooth-dpyc.com`, discoverable, user verification required, user.id = the pubkey). The PRF output derives an AES-GCM key through HKDF-SHA256 (salt `tollbooth-courier/kek/v1`); the wrapped nsec is stored in IndexedDB only, never published or exported. Enrol by importing an nsec, or by generating one that is shown once. The key is decrypted only in the key-holder Worker (`@tollbooth-dpyc/web/passkey-worker`), held for a short window and then wiped. An end-to-end test runs it in Chromium with a PRF virtual authenticator (`npm run test:e2e`).
+
+### Security
+
+- Secure Courier, from the P1.5 security review (`SECURITY-REVIEW.md`): `findCourierRequest` prefers the request the link's operator attested over a newer one carrying the same (shareable) nonce, and skips events past their NIP-40 `expiration`. `sendCourierReply` refuses a request that is not `fromLinkedOperator` with the new `CourierUnverifiedError` unless the page passes `allowUnverified: true`. Courier links and forms take `wss://` relays only (`isRelayUrl`). The key holder's docs and the README no longer claim the Worker protects the key from a script injected into the page; they say what does (the page's CSP).
+
 ## [4.4.0] — 2026-11-29
 
 ### Added
