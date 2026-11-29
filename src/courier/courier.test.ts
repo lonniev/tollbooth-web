@@ -4,12 +4,14 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { describe, it } from "node:test";
 import { hexToBytes } from "@noble/hashes/utils.js";
-import { finalizeEvent, generateSecretKey, getPublicKey, nip19, type Event as NostrEvent } from "nostr-tools";
-import { unwrapEvent } from "nostr-tools/nip59";
+import { finalizeEvent, generateSecretKey, getPublicKey, nip19, nip44, type Event as NostrEvent } from "nostr-tools";
+import { createRumor, createSeal, unwrapEvent } from "nostr-tools/nip59";
 import { secretKeySigner } from "../signer.ts";
 import { verifyProvenanceAttestation } from "./attestation.ts";
-import { buildCourierReply, CourierFormError, initialValues, parseCourierForm } from "./form.ts";
-import { CourierLinkError, findCourierRequest, parseCourierLink, readCourierRequest, sendCourierReply } from "./request.ts";
+import { buildCourierReply, CourierFormError, initialValues, isRelayUrl, parseCourierForm } from "./form.ts";
+import {
+  CourierLinkError, CourierUnverifiedError, findCourierRequest, parseCourierLink, readCourierRequest, sendCourierReply,
+} from "./request.ts";
 import { DmOpenError, openDm } from "./unwrap.ts";
 
 const fixture = (name: string) => JSON.parse(readFileSync(new URL(`../../fixtures/courier/${name}`, import.meta.url), "utf8"));
@@ -55,6 +57,7 @@ describe("the golden forms", () => {
     assert.throws(() => parseCourierForm(bad((f) => { f["x-courier-kind"] = "payment"; })), /Unknown courier kind/);
     assert.throws(() => parseCourierForm(bad((f) => { delete f.properties.nonce.readOnly; })), /nonce/);
     assert.throws(() => parseCourierForm(bad((f) => { f.properties.rendezvous_relay.const = "https://x"; })), /websocket/);
+    assert.throws(() => parseCourierForm(bad((f) => { f.properties.rendezvous_relay.const = "ws://relay.example"; })), /wss:\/\//);
     assert.throws(() => parseCourierForm(bad((f) => { f.properties.confirm.type = "number"; })), /not a text field/);
     assert.throws(() => parseCourierForm(bad((f) => { f["x-peer-npub"] = "a"; f["x-patron-npub"] = "b"; })), /never both/);
   });
@@ -152,10 +155,20 @@ describe("the link and the round trip", () => {
     assert.throws(() => parseCourierLink("#v=2&relay=wss%3A%2F%2Fx"), CourierLinkError);
     assert.throws(() => parseCourierLink(wire.courier_url.replace("wss%3A", "https%3A")), /websocket/);
     assert.throws(() => parseCourierLink(wire.courier_url.replace(/&to=[^&]+/, "&to=nsec1abc")), /npubs/);
+    assert.throws(() => parseCourierLink(wire.courier_url.replace("wss%3A", "ws%3A")), /wss:\/\//);
+  });
+
+  it("a relay is wss:// with a host, no userinfo and no whitespace", () => {
+    for (const ok of ["wss://relay.example", "wss://relay.example:7447/inbox", wire.relay]) assert.equal(isRelayUrl(ok), true, ok);
+    for (const bad of ["ws://relay.example", "https://relay.example", "wss://user:pw@relay.example", "wss://relay.example/ x", "wss://", "relay.example", ""]) {
+      assert.equal(isRelayUrl(bad), false, bad);
+    }
   });
 
   const link = parseCourierLink(wire.courier_url);
-  const now = wire.expires_at - 60;
+  // Inside the request's NIP-40 window: the fixture wrap was built with tollbooth-dpyc's ten-minute expiry.
+  const wrapExpiresAt = Number(wire.gift_wrap.tags.find((t: string[]) => t[0] === "expiration")[1]);
+  const now = wrapExpiresAt - 60;
   const junk = finalizeEvent({ kind: 1059, created_at: now, tags: [], content: "nope" }, generateSecretKey());
 
   it("finds the request on the relay, preferring the NIP-17 copy with its form", async () => {
@@ -190,5 +203,62 @@ describe("the link and the round trip", () => {
     assert.equal(rumor.pubkey, await patron.getPublicKey());
     assert.deepEqual(rumor.tags, [["p", wire.sender_hex], ["e", req.dm.id]]);
     assert.deepEqual(JSON.parse(rumor.content), { app_key: "AK", secret: "S", nonce: wire.nonce, rendezvous_relay: wire.relay });
+  });
+});
+
+describe("a request someone else sends with the link's nonce", () => {
+  // The nonce is shared in chat, so anyone may send a DM that carries it: here a stranger,
+  // with the genuine attestation copied in and its own relay as the rendezvous.
+  const link = parseCourierLink(wire.courier_url);
+  const now = Number(wire.gift_wrap.tags.find((t: string[]) => t[0] === "expiration")[1]) - 60;
+  const patronHex = getPublicKey(hexToBytes(wire.patron_nsec_hex));
+  const strangerSk = generateSecretKey();
+  const spoofForm = structuredClone(wire.form);
+  spoofForm.properties.rendezvous_relay.const = "wss://evil.example";
+
+  const wrapTo = (seal: NostrEvent, extraTags: string[][] = []): NostrEvent => {
+    const sk = generateSecretKey();
+    return finalizeEvent({
+      kind: 1059, created_at: seal.created_at, tags: [["p", patronHex], ...extraTags],
+      content: nip44.encrypt(JSON.stringify(seal), nip44.getConversationKey(sk, patronHex)),
+    }, sk);
+  };
+  const spoof = async (extraTags: string[][] = []): Promise<NostrEvent> => {
+    const genuine = await openDm(wire.gift_wrap, patron);
+    const rumor = createRumor({
+      kind: 14, created_at: genuine.createdAt + 30, content: genuine.content,
+      tags: [["p", patronHex], ["form", JSON.stringify(spoofForm)], ["attestation", attestationOf(genuine)]],
+    }, strangerSk);
+    return wrapTo(createSeal(rumor, strangerSk, patronHex), extraTags);
+  };
+
+  it("loses to the request the link's operator attested, though it is newer", async () => {
+    const req = await findCourierRequest({ link, signer: patron, now, query: async () => [await spoof(), wire.gift_wrap] });
+    assert.equal(req?.fromLinkedOperator, true);
+    assert.equal(req?.dm.senderPubkey, wire.sender_hex);
+    assert.equal(req?.form?.rendezvousRelay, wire.relay);
+  });
+
+  it("alone, it comes back unverified, and the reply is refused until the patron allows it", async () => {
+    const req = (await findCourierRequest({ link, signer: patron, now, query: async () => [await spoof()] }))!;
+    assert.equal(req.dm.senderPubkey, getPublicKey(strangerSk));
+    assert.equal(req.attestation?.reason, "sender_mismatch");
+    assert.equal(req.fromLinkedOperator, false);
+    const sent: string[][] = [];
+    const publish = async (_wrap: NostrEvent, relays: readonly string[]) => {
+      sent.push([...relays]);
+      return { ok: 1, total: 1, accepted: [...relays], errors: [] };
+    };
+    await assert.rejects(sendCourierReply({ request: req, signer: patron, values: { app_key: "AK", secret: "S" }, publish }), CourierUnverifiedError);
+    assert.equal(sent.length, 0, "nothing published");
+    await sendCourierReply({ request: req, signer: patron, values: { app_key: "AK", secret: "S" }, publish, allowUnverified: true });
+    assert.deepEqual(sent, [["wss://evil.example"]]);
+  });
+
+  it("past its NIP-40 expiration it is skipped, whatever the relay still serves", async () => {
+    const expired = await spoof([["expiration", String(now)]]);
+    assert.equal(await findCourierRequest({ link, signer: patron, now, query: async () => [expired] }), null);
+    const live = await spoof([["expiration", String(now + 1)]]);
+    assert.equal((await findCourierRequest({ link, signer: patron, now, query: async () => [live] }))?.dm.senderPubkey, getPublicKey(strangerSk));
   });
 });

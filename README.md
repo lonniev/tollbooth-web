@@ -414,6 +414,13 @@ Secure Courier page (courier.tollbooth-dpyc.com).
 - Unlock: `PasskeySigner.unlock({ channel })` asks for the passkey. The key is
   decrypted only in the key-holder Worker, held for a short window (2 minutes
   by default, 15 at most), then zero-filled; the next operation asks again.
+- Threat model: the Worker keeps the decrypted key out of the page's memory,
+  not out of reach of a script injected into the page. The PRF output passes
+  through the page on each unlock, and while unlocked any page script can ask
+  the Worker to sign or decrypt. A page that holds a PasskeySigner needs a
+  strict CSP (scripts from its own origin only, no inline script) and no
+  third-party scripts. Every subdomain of `tollbooth-dpyc.com` can ask the
+  same passkey for the same PRF output, so each is inside the trust boundary.
 
 ```ts
 import { PasskeySigner, workerChannel } from "@tollbooth-dpyc/web";
@@ -442,11 +449,18 @@ that request with any `Signer`:
   (`parseCourierForm`, JSON Schema 2020-12, credentials or approval) and the
   `attestation` tag (`verifyProvenanceAttestation`, the same checks as
   tollbooth-dpyc's `verify_provenance_attestation`; `fromLinkedOperator` says
-  the link's operator signed it)
+  the link's operator signed it). The nonce is not secret, so anyone can send
+  a DM carrying it: `findCourierRequest` prefers the request the link's
+  operator attested, and skips events past their NIP-40 `expiration`
 - `sendCourierReply({ request, values, signer })`: `buildCourierReply`'s JSON
   object (what tollbooth-dpyc's `_parse_reply` reads), NIP-17 wrapped to the
   request's sender, on the rendezvous relay only, quoting the request in an
-  `e` tag
+  `e` tag. It refuses a request that is not `fromLinkedOperator` with
+  `CourierUnverifiedError` unless the page passes `allowUnverified: true`
+  after showing the patron why
+- Relays are `wss://` only (`isRelayUrl`), in the link and in the form. The
+  link's `op` is a hint too: whether that npub is a DPYC operator, and which
+  one, is the page's question to the registry
 
 All of it is optional for the patron: a full Nostr client (Pricing Studio,
 Amber, Clave) answers the same DM unchanged. `fixtures/courier/` holds the

@@ -102,6 +102,7 @@ export {
   COURIER_KINDS,
   CourierFormError,
   initialValues,
+  isRelayUrl,
   parseCourierForm,
   type CourierField,
   type CourierForm,
@@ -109,6 +110,7 @@ export {
 } from "./courier/form.ts";
 export {
   CourierLinkError,
+  CourierUnverifiedError,
   findCourierRequest,
   parseCourierLink,
   readCourierRequest,

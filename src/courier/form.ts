@@ -52,6 +52,18 @@ export class CourierFormError extends Error {
 }
 
 const CONTROL = new Set(["nonce", "rendezvous_relay"]);
+
+/**
+ * A relay the page may open: `wss://` with a host and no userinfo. Plain
+ * `ws://` is refused; an https page cannot open it, and it would carry the
+ * request and the reply's wrap in the clear.
+ */
+export function isRelayUrl(text: string): boolean {
+  if (/\s/.test(text)) return false;
+  let url: URL;
+  try { url = new URL(text); } catch { return false; }
+  return url.protocol === "wss:" && url.hostname !== "" && url.username === "" && url.password === "";
+}
 type Json = Record<string, unknown>;
 const isObj = (v: unknown): v is Json => typeof v === "object" && v !== null && !Array.isArray(v);
 const str = (v: unknown): string | undefined => (typeof v === "string" ? v : undefined);
@@ -83,7 +95,7 @@ export function parseCourierForm(input: string | unknown): CourierForm {
   if (!required.has("nonce") || !required.has("rendezvous_relay")) throw new CourierFormError("The form does not require its nonce and relay.");
   const nonce = constant(props, "nonce");
   const rendezvousRelay = constant(props, "rendezvous_relay");
-  if (!/^wss?:\/\//.test(rendezvousRelay)) throw new CourierFormError("The rendezvous relay is not a websocket URL.");
+  if (!isRelayUrl(rendezvousRelay)) throw new CourierFormError("The rendezvous relay is not a wss:// websocket URL.");
 
   const fields = Object.entries(props)
     .filter(([name]) => !CONTROL.has(name))
