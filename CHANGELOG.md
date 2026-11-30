@@ -2,6 +2,29 @@
 
 Changes not yet released live in `changelog.d/`, one file per change — see the README there for why, and `scripts/changelog.py` for what folds them in at release time.
 
+## [4.7.0] — 2026-11-29
+
+### Added
+
+- `CourierForm` (`@tollbooth-dpyc/web/react`) draws a parsed Secure Courier
+  form. An approval hides raw confirm-style fields, shows choice fields
+  (examples and `enum`) as chips with the default selected, fills empty
+  non-choice fields with "approved", and offers one Confirm & reply
+  button. A credentials form stays a normal field list. `approvalValues`,
+  `fieldChoices` and `isChoiceField` are the shared helpers.
+
+### Fixed
+
+- Passkey enrolment no longer treats `prf.enabled === false` at
+  `credentials.create()` as a final failure. Some providers, including on
+  current Safari, omit or deny PRF at create and still return it from
+  `credentials.get()`. Enrolment always tries `evaluatePrf` for the new
+  credential when create yields no `results.first`, and throws
+  `PrfUnsupportedError` only when get also has no PRF. Create and get do
+  not set `authenticatorAttachment` or `hints`, so the OS can offer every
+  passkey provider on the device. Unlock names the stored credential ids,
+  so a leftover passkey for this rpId cannot be chosen in their place.
+
 ## [4.6.0] — 2026-11-29
 
 ### Changed
