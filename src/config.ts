@@ -41,7 +41,7 @@ export interface TollboothConfig {
   /** How long a page sits untouched before its guided tour is offered, in ms. Defaults to 10 s. */
   tourIdleMs?: number;
   /**
-   * Origin of the Courier web client offered as "Open in browser" on sign-in.
+   * Origin of the Courier web client offered as the "🔐 Use Passkey" button on sign-in.
    * Must be https. Defaults to https://courier.tollbooth-dpyc.com.
    */
   courierOrigin?: string;

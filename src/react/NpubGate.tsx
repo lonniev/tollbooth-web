@@ -35,6 +35,7 @@ import { safeCourierPageUrl } from "../courier/request.ts";
 import { receiveNpubProof, requestNpubProof } from "../standardTools.ts";
 import { cx } from "./cx.ts";
 import { NpubChip } from "./NpubField.tsx";
+import ProofStep from "./ProofStep.tsx";
 import SignInLinks, { type SignInLinksClassNames } from "./SignInLinks.tsx";
 import SignInSteps, { type SignInStepsClassNames } from "./SignInSteps.tsx";
 import { gateStage } from "./signInFlow.ts";
@@ -50,7 +51,7 @@ export interface NpubGateClassNames {
   welcome?: string;
   /** The network's register line under the heading. */
   register?: string;
-  /** The "Open in browser" Courier page link, when a safe courier_url arrived. */
+  /** The 🔐 Courier page button, when a safe courier_url arrived. */
   courierLink?: string;
   /** The sequence strip's parts; the gate's defaults apply where unset. */
   steps?: SignInStepsClassNames;
@@ -81,22 +82,23 @@ export interface NpubGateProps {
   classNames?: NpubGateClassNames;
 }
 
-// Left to right, three tiles to a row, wrapping; the tile under way is the
-// only one drawn in ink and accent — the rest recede.
+// One row of glyphs, left to right. The steps under way are drawn in ink and,
+// from a tablet up, name themselves; the rest recede to a glyph whose name only
+// a screen reader hears.
 const STEPS_LOOK: SignInStepsClassNames = {
-  root: "mt-6 grid grid-cols-3 gap-y-3",
-  step: "relative flex flex-col items-center px-1 text-center transition-colors",
-  done: "text-[var(--tb-muted)] opacity-60",
+  root: "mt-3 flex flex-wrap justify-center gap-x-1.5 sm:gap-x-2.5 gap-y-1",
+  step: "relative flex flex-col items-center text-center transition-colors",
+  done: "text-[var(--tb-muted)] opacity-50",
   current: "text-[var(--tb-ink)]",
-  todo: "text-[var(--tb-muted)]",
-  glyph: "text-2xl leading-none",
-  label: "mt-1 text-[0.6875rem] leading-tight font-medium",
-  actor: "text-[0.625rem] leading-tight opacity-70",
-  connector: "absolute right-[-0.35rem] top-2 text-base leading-none text-[var(--tb-muted)] opacity-50 [li:nth-child(3n)_&]:hidden",
+  todo: "text-[var(--tb-muted)] opacity-60",
+  glyph: "text-lg leading-none",
+  label: "sr-only sm:[li[data-state=current]_&]:not-sr-only mt-0.5 max-w-[4.5rem] text-[0.625rem] leading-tight font-medium",
+  actor: "sr-only",
+  connector: "hidden",
 };
 
 const LINKS_LOOK: SignInLinksClassNames = {
-  root: "mt-6 space-y-2",
+  root: "mt-4 space-y-2",
   lead: `text-xs ${muted}`,
   list: "grid grid-cols-1 sm:grid-cols-2 gap-2",
   link: `${card} flex items-center gap-3 px-3 py-2.5 hover:border-[var(--tb-accent)] transition-colors`,
@@ -263,17 +265,20 @@ export default function NpubGate({
   }
 
   return (
-    <div className={cx("mt-12 px-4", c.root)}>
+    <div className={cx("mt-4 px-2", c.root)}>
       <h1 className="text-xl font-semibold mb-1">{t("signin.heading", { appName })}</h1>
-      {welcome && <div className={cx("text-sm mb-3", c.welcome)}>{welcome}</div>}
-      <p className={cx(`text-sm mb-5 ${muted}`, c.register)}>
-        {t("signin.register", { appName })}
-      </p>
+      {/* Once the message is out, the card is the page: the words about the place step aside. */}
+      {stage === "begin" && welcome && <div className={cx("text-sm mb-2", c.welcome)}>{welcome}</div>}
+      {stage === "begin" && (
+        <p className={cx(`text-sm mb-4 ${muted}`, c.register)}>
+          {t("signin.register", { appName })}
+        </p>
+      )}
 
-      {notice && <div className={`mb-5 ${warnBox}`}>{notice}</div>}
+      {notice && <div className={`mb-3 ${warnBox}`}>{notice}</div>}
 
       {stage === "begin" && recents.length > 0 && (
-        <div className="mb-5">
+        <div className="mb-4">
           <div className={`text-xs uppercase tracking-wider mb-2 ${muted}`}>{t("signin.recent.heading")}</div>
           <div className="space-y-1.5">
             {recents.map((e) => (
@@ -304,7 +309,7 @@ export default function NpubGate({
         </div>
       )}
 
-      <div className={`${card} p-4 space-y-3`}>
+      <div className={`${card} p-3 sm:p-4 space-y-3`}>
         {stage === "begin" ? (
           <>
             <label className={`block text-xs uppercase tracking-wider ${muted}`} htmlFor="tb-npub-field">
@@ -357,52 +362,16 @@ export default function NpubGate({
             </button>
           </>
         ) : (
-          <>
-            <div className={`${warnBox} space-y-1.5`}>
-              <div className="font-medium">{t("signin.sent.heading")}</div>
-              <div>{t("signin.sent.reply")}</div>
-              {operatorHash && (
-                <div>
-                  <Tx
-                    k="signin.sent.fingerprint"
-                    vars={{ hash: operatorHash }}
-                    components={{ mono: <span className="font-mono" /> }}
-                  />
-                </div>
-              )}
-            </div>
-            {nonce && (
-              <div className="rounded-lg p-3 text-xs border border-[var(--tb-accent)] space-y-2">
-                <div className={`uppercase tracking-wider text-[0.625rem] ${muted}`}>{t("signin.code.label")}</div>
-                <div className="font-mono text-base select-all">{nonce}</div>
-                {courierUrl && (
-                  <div className="space-y-1">
-                    <a
-                      href={courierUrl}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className={cx("inline-block underline", c.courierLink)}
-                    >
-                      {t("signin.courier.open")}
-                    </a>
-                    <div className={`leading-relaxed ${muted}`}>{t("signin.courier.explain")}</div>
-                  </div>
-                )}
-                <div className={`leading-relaxed ${muted}`}>
-                  <Tx k="signin.code.explain" components={{ b: <b /> }} />
-                </div>
-              </div>
-            )}
-            <button type="button" onClick={() => void finish()} disabled={busy} className={primary} data-tour="tb.gate.verify">
-              {busy ? t("signin.checking") : t("signin.verify")}
-            </button>
-            <button type="button" onClick={() => void begin()} disabled={busy} className={ghost}>
-              {t("signin.resend")}
-            </button>
-            <button type="button" onClick={reset} disabled={busy} className={`w-full text-xs py-1.5 ${muted}`}>
-              {t("signin.differentNpub")}
-            </button>
-          </>
+          <ProofStep
+            nonce={nonce}
+            courierUrl={courierUrl}
+            operatorHash={operatorHash}
+            busy={busy}
+            onVerify={() => void finish()}
+            onResend={() => void begin()}
+            onReset={reset}
+            courierLinkClass={c.courierLink}
+          />
         )}
 
         {error && <Trouble raw={error} appName={appName} />}

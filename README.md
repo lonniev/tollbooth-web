@@ -352,16 +352,25 @@ with the step under way lit from the gate's real stage, and `SignInLinks` —
 headless and exported on their own; `classNames.steps` / `classNames.links`
 restyle them inside the gate. `steps={false}` / `links={false}` remove them.
 
+Once the message is out, the card is widgets, not paragraphs: the
+confirmation code in a large chip under "Match this code", the operator's
+fingerprint as a small 🔒 chip, Verify, and Resend and "Use a different npub"
+as small controls in one row. The site's `welcome` and the register line step
+aside until the gate is back at the start, and the step strip is one row of
+glyphs (the steps under way name themselves from a tablet up).
+
 When `request_npub_proof` returns a `courier_url`, the awaiting panel also
-offers "Open in browser": a new tab (`rel="noopener noreferrer"`) on the
-Courier page, so a patron can answer without a Nostr client. Only an https
-URL on `https://courier.tollbooth-dpyc.com`, or a `courierOrigin` passed to
-`configureTollbooth`, is rendered, and only when its fragment is a v1 courier
-link (`safeCourierPageUrl`). The Nostr-client path stays.
+offers a primary "🔐 Use Passkey" button (`signin.courier.open`;
+`classNames.courierLink` restyles it): a new tab (`rel="noopener noreferrer"`)
+on the Courier page, so a patron can answer without a Nostr client. Only an
+https URL on `https://courier.tollbooth-dpyc.com`, or a `courierOrigin` passed
+to `configureTollbooth`, is rendered, and only when its fragment is a v1
+courier link (`safeCourierPageUrl`). Without one the button is not drawn and
+Verify is the primary. The Nostr-client path stays.
 
 `operatorClient().proveStart` still returns the nonce string.
 `proveStartWithLink` returns `{ nonce, courier_url? }` when a page will
-offer "Open in browser"; `proveStart` delegates to it.
+offer the Courier page; `proveStart` delegates to it.
 
 ### Reading an npub
 
