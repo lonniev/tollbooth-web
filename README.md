@@ -426,11 +426,14 @@ Secure Courier page (courier.tollbooth-dpyc.com).
   is wrapped with a fresh IV and the pubkey bound in as AAD, and stored in
   IndexedDB. Never published to a relay, never exported: losing the device or
   the passkey loses this copy.
-- Unlock: `PasskeySigner.unlock({ channel })` asks for a discoverable passkey
-  for this rpId (empty `allowCredentials`, so the OS can list Apple
-  Passwords, 1Password, and any other provider on the device). The key is
-  decrypted only in the key-holder Worker, held for a short window (2 minutes
-  by default, 15 at most), then zero-filled; the next operation asks again.
+- Unlock: `PasskeySigner.unlock({ channel })` asks for the stored passkey
+  (`allowCredentials` is the wrap's credential id, so a leftover passkey
+  for this rpId cannot be chosen in its place). Create and get still set
+  no `authenticatorAttachment` or `hints`, so any provider that holds that
+  credential (Apple Passwords, 1Password, and others) may be offered. The
+  key is decrypted only in the key-holder Worker, held for a short window
+  (2 minutes by default, 15 at most), then zero-filled; the next operation
+  asks again.
 - Threat model: the Worker keeps the decrypted key out of the page's memory,
   not out of reach of a script injected into the page. The PRF output passes
   through the page on each unlock, and while unlocked any page script can ask

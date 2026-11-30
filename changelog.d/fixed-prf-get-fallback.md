@@ -5,5 +5,5 @@
   credential when create yields no `results.first`, and throws
   `PrfUnsupportedError` only when get also has no PRF. Create and get do
   not set `authenticatorAttachment` or `hints`, so the OS can offer every
-  passkey provider on the device. Unlock uses an empty `allowCredentials`
-  list for the same reason.
+  passkey provider on the device. Unlock names the stored credential ids,
+  so a leftover passkey for this rpId cannot be chosen in their place.

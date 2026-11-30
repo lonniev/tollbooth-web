@@ -173,9 +173,10 @@ describe("PasskeySigner", () => {
     await first.signer.lock();
     const again = await PasskeySigner.unlock({ channel: inThreadChannel(), vault, credentials: a.credentials });
     assert.equal(again.pubkey, first.signer.pubkey);
-    const allowed = (a.seen.gets.at(-1)!.publicKey as { allowCredentials: unknown[]; userVerification: string; hints?: unknown; authenticatorAttachment?: unknown });
+    const allowed = (a.seen.gets.at(-1)!.publicKey as { allowCredentials: { id: ArrayBuffer }[]; userVerification: string; hints?: unknown; authenticatorAttachment?: unknown });
     assert.equal(allowed.userVerification, "required");
-    assert.equal(allowed.allowCredentials.length, 0);
+    assert.equal(allowed.allowCredentials.length, 1);
+    assert.equal(toBase64Url(new Uint8Array(allowed.allowCredentials[0].id)), (await vault.list())[0].credentialId);
     assert.equal("hints" in allowed, false);
     assert.equal("authenticatorAttachment" in allowed, false);
     assert.ok(verifyEvent(await again.signEvent({ kind: 1, created_at: 1, tags: [], content: "x" })));
