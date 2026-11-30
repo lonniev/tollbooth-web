@@ -54,7 +54,7 @@ after(() => rmSync(dir, { recursive: true, force: true }));
 const text = (html: string) => html.replace(/<[^>]+>/g, "").replace(/&#x27;/g, "'");
 
 describe("the awaiting step", () => {
-  it("offers 🔐 Use Passkey as a button to the Courier page when a courier_url arrived", () => {
+  it("offers 🔐 Answer in browser as a button to the Courier page when a courier_url arrived", () => {
     const html = draw({ ...base, courierUrl: COURIER, courierLinkClass: "site-courier" });
     const link = html.match(/<a [^>]*>.*?<\/a>/)?.[0] ?? "";
     assert.ok(link, "no link drawn");
@@ -64,7 +64,7 @@ describe("the awaiting step", () => {
     assert.match(link, /site-courier/);
     assert.match(link, /bg-\[var\(--tb-accent\)\]/, "the passkey button is the filled, primary one");
     assert.equal(text(link), `\u{1F510} ${en["signin.courier.open"]}`);
-    assert.equal(en["signin.courier.open"], "Use Passkey");
+    assert.equal(en["signin.courier.open"], "Answer in browser");
   });
 
   it("hides the passkey button without a courier_url, and Verify becomes the primary", () => {

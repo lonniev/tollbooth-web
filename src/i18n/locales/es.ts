@@ -25,7 +25,7 @@ const es: Translation = {
   "signin.sent.heading": "Responde en tu cliente de Nostr",
   "signin.sent.fingerprint": "Huella del remitente",
   "signin.code.label": "Comprueba este código",
-  "signin.courier.open": "Usar llave de acceso",
+  "signin.courier.open": "Responder en el navegador",
   "signin.checking": "Revisando…",
   "signin.verify": "Ya respondí: verificar",
   "signin.resend": "Reenviar",

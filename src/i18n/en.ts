@@ -34,7 +34,7 @@ export const en = {
   "signin.sent.heading": "Reply in your Nostr client",
   "signin.sent.fingerprint": "Sender fingerprint",
   "signin.code.label": "Match this code",
-  "signin.courier.open": "Use Passkey",
+  "signin.courier.open": "Answer in browser",
   "signin.checking": "Checking…",
   "signin.verify": "I've replied — verify",
   "signin.resend": "Resend",

@@ -25,7 +25,7 @@ const zh: Translation = {
   "signin.sent.heading": "请在 Nostr 客户端中回复",
   "signin.sent.fingerprint": "发送方指纹",
   "signin.code.label": "核对此代码",
-  "signin.courier.open": "使用通行密钥",
+  "signin.courier.open": "在浏览器中答复",
   "signin.checking": "正在核对…",
   "signin.verify": "我已回复，去验证",
   "signin.resend": "重新发送",

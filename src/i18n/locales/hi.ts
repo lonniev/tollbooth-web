@@ -25,7 +25,7 @@ const hi: Translation = {
   "signin.sent.heading": "अपने Nostr क्लाइंट में जवाब दो",
   "signin.sent.fingerprint": "भेजने वाले की पहचान-छाप",
   "signin.code.label": "यह कोड मिलाओ",
-  "signin.courier.open": "पासकी इस्तेमाल करो",
+  "signin.courier.open": "ब्राउज़र में जवाब दो",
   "signin.checking": "जाँच रहे हैं…",
   "signin.verify": "मैंने जवाब दे दिया — जाँचो",
   "signin.resend": "फिर भेजो",

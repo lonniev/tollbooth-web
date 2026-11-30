@@ -1,5 +1,5 @@
 - The sign-in gate's awaiting step is widgets, not paragraphs. The courier_url
-  link is now a primary "🔐 Use Passkey" button (hidden when no safe
+  link is now a primary "🔐 Answer in browser" button (hidden when no safe
   courier_url arrived, and Verify is then the primary); the confirmation code
   is a large chip under "Match this code"; the sender fingerprint is a small
   🔒 chip; Resend and "Use a different npub" share one small row. The "You can

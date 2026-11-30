@@ -30,7 +30,7 @@ const ja: Translation = {
   "signin.sent.heading": "Nostr クライアントで返信",
   "signin.sent.fingerprint": "送信元のフィンガープリント",
   "signin.code.label": "このコードを照合",
-  "signin.courier.open": "パスキーを使う",
+  "signin.courier.open": "ブラウザーで返答",
   "signin.checking": "確認中…",
   "signin.verify": "返信しました — 確認する",
   "signin.resend": "再送する",

@@ -290,7 +290,7 @@ export interface OperatorClient {
   proveStart(npub: string, reason?: string): Promise<string>;
   /**
    * The same request as `proveStart`, plus a checked `courier_url` when the
-   * operator sent one. Use this when the page will offer the Courier page ("🔐 Use Passkey").
+   * operator sent one. Use this when the page will offer the Courier page ("🔐 Answer in browser").
    */
   proveStartWithLink(npub: string, reason?: string): Promise<ProveStartResult>;
   /** Collect the approval for `nonce`. Call once, after the patron approved the DM. */

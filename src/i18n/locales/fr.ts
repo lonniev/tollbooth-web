@@ -30,7 +30,7 @@ const fr: Translation = {
   "signin.sent.heading": "Réponds dans ton client Nostr",
   "signin.sent.fingerprint": "Empreinte de l'expéditeur",
   "signin.code.label": "Vérifie ce code",
-  "signin.courier.open": "Utiliser une clé d'accès",
+  "signin.courier.open": "Répondre dans le navigateur",
   "signin.checking": "Vérification…",
   "signin.verify": "J'ai répondu, vérifier",
   "signin.resend": "Renvoyer",
