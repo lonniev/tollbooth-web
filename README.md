@@ -356,7 +356,7 @@ The first step is widgets too: one field (its label is for a screen reader;
 the placeholder shows what goes in), the typed npub's profile chip, a
 "💬 Send message" (or, for an nsec, "🔑 Sign in") button, a small chip naming
 the way in — "🔒 Secure · proof by message" for an npub or NIP-05 address,
-"⚠️ Convenient · stays in this browser" for an nsec — and a small "Generate a
+"🔑 Convenient · stays in this browser" for an nsec — and a small "Generate a
 new key" control. The 0xchat and Pricing Studio cards sit in one row, their
 one-line descriptions shown from a tablet up.
 

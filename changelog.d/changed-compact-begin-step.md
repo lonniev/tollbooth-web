@@ -3,7 +3,7 @@
   or nsec"; the placeholder shows what goes in); the main button carries an
   icon ("💬 Send message", or "🔑 Sign in" for an nsec); a small chip names
   the way in ("🔒 Secure · proof by message" for an npub or address,
-  "⚠️ Convenient · stays in this browser" for an nsec); and "Generate a new
+  "🔑 Convenient · stays in this browser" for an nsec); and "Generate a new
   key" is a small control beside it instead of a full-width button under a
   "Need a new identity?" heading. The "We send a message to your npub…"
   sentence is gone, with `signin.npubExplain` and `signin.needIdentity` in

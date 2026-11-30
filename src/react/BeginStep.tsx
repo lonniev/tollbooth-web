@@ -1,7 +1,7 @@
 /**
  * The gate's first step, drawn as widgets: one field (its label for a screen
  * reader; the placeholder shows what goes in it), the profile chip of a typed
- * npub, a chip naming the way in — 🔒 secure for an npub or address, ⚠️
+ * npub, a chip naming the way in — 🔒 secure for an npub or address, 🔑
  * convenient for an nsec — the main button, and a small "new key" control.
  *
  * Presentation only. `NpubGate` owns the value, reads it, and signs in.
@@ -88,7 +88,7 @@ export default function BeginStep({
           )}
           {isNsec && (
             <span className={chip}>
-              <span aria-hidden>{"\u26A0\uFE0F"}</span>
+              <span aria-hidden>{"\u{1F511}"}</span>
               {t("signin.nsecStays")}
             </span>
           )}

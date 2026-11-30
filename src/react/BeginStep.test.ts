@@ -1,6 +1,6 @@
 /**
  * The first step as a person sees it: one field, the way in named by a chip
- * (🔒 secure for an npub or address, ⚠️ convenient for an nsec), the main
+ * (🔒 secure for an npub or address, 🔑 convenient for an nsec), the main
  * button with its icon, a small "new key" control — and none of the old
  * sentences.
  */
@@ -63,11 +63,12 @@ describe("the first step", () => {
     assert.ok(text(html).includes(en["signin.mode.secure"]));
   });
 
-  it("an nsec: hidden as a password, 🔑 Sign in, and the ⚠️ convenient chip", () => {
+  it("an nsec: hidden as a password, 🔑 Sign in, and the 🔑 convenient chip", () => {
     const html = draw({ value: "nsec1abc", isNsec: true });
     assert.match(html, /<input id="tb-npub-field"[^>]*type="password"/);
     assert.equal(text(send(html)[1]), `\u{1F511} ${en["signin.signIn"]}`);
-    assert.ok(text(html).includes(`\u26A0\uFE0F${en["signin.nsecStays"]}`));
+    assert.ok(text(html).includes(`\u{1F511}${en["signin.nsecStays"]}`));
+    assert.ok(!text(html).includes("\u26A0"));
     assert.ok(!text(html).includes(en["signin.mode.secure"]));
   });
 
