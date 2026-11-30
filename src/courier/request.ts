@@ -62,11 +62,11 @@ export function parseCourierLink(input: string): CourierLink {
   return { relay, nonce: need("nonce"), operatorNpub, recipientNpub, service: need("svc"), expiresAt: exp };
 }
 
-/** The Courier page's default origin. Sign-in "Open in browser" links must be https here, or a configured https origin. */
+/** The Courier page's default origin. Sign-in "🔐 Answer in browser" links must be https here, or a configured https origin. */
 export const DEFAULT_COURIER_ORIGIN = "https://courier.tollbooth-dpyc.com";
 
 /**
- * An href that is safe to offer as "Open in browser" from a `courier_url` tool
+ * An href that is safe to offer as "🔐 Answer in browser" from a `courier_url` tool
  * result. https only; the origin must be the default Courier page or a
  * configured https origin; the fragment must parse as a v1 courier link.
  * Anything else — a relative path, http, a foreign host, userinfo, or a
