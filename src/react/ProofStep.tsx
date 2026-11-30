@@ -8,7 +8,7 @@
 
 import { RefreshCw, UserRoundPen } from "lucide-react";
 import { cx } from "./cx.ts";
-import { muted, primary } from "./ui.ts";
+import { chip, muted, primary, smallButton } from "./ui.ts";
 import { useT } from "./useT.ts";
 
 export interface ProofStepProps {
@@ -29,7 +29,6 @@ export interface ProofStepProps {
 // Verify beside the 🔐 button: outlined, so the Courier page reads as the lead.
 const secondary =
   "w-full rounded-full text-sm font-medium py-2.5 border border-[var(--tb-accent)] text-[var(--tb-ink)] hover:bg-[var(--tb-surface-2)] disabled:opacity-40 transition-colors";
-const small = `inline-flex items-center gap-1 rounded-full px-2.5 py-1 hover:bg-[var(--tb-surface-2)] disabled:opacity-40 ${muted}`;
 
 export default function ProofStep({
   nonce,
@@ -52,7 +51,7 @@ export default function ProofStep({
         {operatorHash && (
           <span
             title={t("signin.sent.fingerprint")}
-            className={`shrink-0 rounded-full border border-[var(--tb-line)] px-2 py-0.5 font-mono text-[0.6875rem] ${muted}`}
+            className={`shrink-0 font-mono ${chip}`}
           >
             <span className="sr-only">{t("signin.sent.fingerprint")}: </span>
             <span aria-hidden>{"\u{1F512} "}</span>
@@ -91,11 +90,11 @@ export default function ProofStep({
         </button>
       </div>
       <div className="flex flex-wrap items-center justify-center gap-1 text-xs">
-        <button type="button" onClick={onResend} disabled={busy} className={small}>
+        <button type="button" onClick={onResend} disabled={busy} className={smallButton}>
           <RefreshCw size={12} aria-hidden />
           {t("signin.resend")}
         </button>
-        <button type="button" onClick={onReset} disabled={busy} className={small}>
+        <button type="button" onClick={onReset} disabled={busy} className={smallButton}>
           <UserRoundPen size={12} aria-hidden />
           {t("signin.differentNpub")}
         </button>

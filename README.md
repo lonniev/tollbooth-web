@@ -352,6 +352,14 @@ with the step under way lit from the gate's real stage, and `SignInLinks` —
 headless and exported on their own; `classNames.steps` / `classNames.links`
 restyle them inside the gate. `steps={false}` / `links={false}` remove them.
 
+The first step is widgets too: one field (its label is for a screen reader;
+the placeholder shows what goes in), the typed npub's profile chip, a
+"💬 Send message" (or, for an nsec, "🔑 Sign in") button, a small chip naming
+the way in — "🔒 Secure · proof by message" for an npub or NIP-05 address,
+"🔑 Convenient · stays in this browser" for an nsec — and a small "Generate a
+new key" control. The 0xchat and Pricing Studio cards sit in one row, their
+one-line descriptions shown from a tablet up.
+
 Once the message is out, the card is widgets, not paragraphs: the
 confirmation code in a large chip under "Match this code", the operator's
 fingerprint as a small 🔒 chip, Verify, and Resend and "Use a different npub"
