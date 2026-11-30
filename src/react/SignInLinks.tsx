@@ -31,7 +31,7 @@ export interface SignInLinksClassNames {
 export interface SignInLinksProps {
   /** Default: 0xchat and Pricing Studio. */
   links?: readonly SignInLink[];
-  /** A line above the list. Default "New to Nostr? These two are all it takes." */
+  /** A line above the list. Default "New to Nostr?" */
   lead?: ReactNode;
   /** The trademark credit. Default true; false when the page's footer carries it. */
   credit?: boolean;

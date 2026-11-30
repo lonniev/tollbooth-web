@@ -7,12 +7,8 @@
  * i18n, and `react-dom/server` renders it.
  */
 import assert from "node:assert/strict";
-import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
-import { tmpdir } from "node:os";
-import { join } from "node:path";
 import { after, before, describe, it } from "node:test";
-import { fileURLToPath, pathToFileURL } from "node:url";
-import { build } from "esbuild";
+import { drawer, text, type Drawer } from "../../test-support/drawReact.ts";
 import { en } from "../i18n/en.ts";
 import type { ProofStepProps } from "./ProofStep.tsx";
 
@@ -27,31 +23,12 @@ const base: ProofStepProps = {
   onReset: () => {},
 };
 
-let dir = "";
-let draw: (props: ProofStepProps) => string;
-
+let d: Drawer<ProofStepProps>;
+const draw = (props: ProofStepProps) => d.draw(props);
 before(async () => {
-  const here = fileURLToPath(new URL(".", import.meta.url));
-  const out = await build({
-    stdin: {
-      contents: `import { createElement } from "react";
-        import { renderToStaticMarkup } from "react-dom/server";
-        import ProofStep from "./ProofStep.tsx";
-        export const draw = (props) => renderToStaticMarkup(createElement(ProofStep, props));`,
-      resolveDir: here,
-      loader: "tsx",
-    },
-    bundle: true, format: "cjs", platform: "node", jsx: "automatic", write: false, logLevel: "silent",
-  });
-  dir = mkdtempSync(join(tmpdir(), "proof-step-"));
-  const file = join(dir, "draw.cjs");
-  writeFileSync(file, out.outputFiles[0].text);
-  ({ draw } = (await import(pathToFileURL(file).href)).default);
+  d = await drawer<ProofStepProps>("./ProofStep.tsx");
 });
-
-after(() => rmSync(dir, { recursive: true, force: true }));
-
-const text = (html: string) => html.replace(/<[^>]+>/g, "").replace(/&#x27;/g, "'");
+after(() => d.dispose());
 
 describe("the awaiting step", () => {
   it("offers 🔐 Answer in browser as a button to the Courier page when a courier_url arrived", () => {
@@ -90,7 +67,7 @@ describe("the awaiting step", () => {
   it("keeps Verify, Resend and a different npub", () => {
     const words = text(draw({ ...base, courierUrl: COURIER }));
     for (const key of ["signin.verify", "signin.resend", "signin.differentNpub"] as const) {
-      assert.ok(words.includes(en[key].replace(/&/g, "&amp;")), `${key} missing`);
+      assert.ok(words.includes(en[key]), `${key} missing`);
     }
     assert.ok(text(draw({ ...base, busy: true })).includes(en["signin.checking"]));
   });

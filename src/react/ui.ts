@@ -11,6 +11,10 @@ export const ghost =
 export const iconButton =
   "inline-flex items-center justify-center rounded-full p-2 text-[var(--tb-muted)] hover:bg-[var(--tb-surface-2)] disabled:opacity-40 transition-colors";
 export const muted = "text-[var(--tb-muted)]";
+/** A small secondary control, for a row of them under a card's main action. */
+export const smallButton = `inline-flex items-center gap-1 rounded-full px-2.5 py-1 hover:bg-[var(--tb-surface-2)] disabled:opacity-40 ${muted}`;
+/** A small outlined label: a fingerprint, a mode. */
+export const chip = `inline-flex items-center gap-1 rounded-full border border-[var(--tb-line)] px-2 py-0.5 text-[0.6875rem] ${muted}`;
 export const errBox =
   "rounded-lg p-3 text-xs bg-[var(--tb-err-bg)] border border-[var(--tb-err-line)] text-[var(--tb-err-ink)]";
 export const warnBox =

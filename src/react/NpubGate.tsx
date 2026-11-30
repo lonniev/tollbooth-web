@@ -34,13 +34,13 @@ import { readSignInFailure } from "../signInSituation.ts";
 import { safeCourierPageUrl } from "../courier/request.ts";
 import { receiveNpubProof, requestNpubProof } from "../standardTools.ts";
 import { cx } from "./cx.ts";
-import { NpubChip } from "./NpubField.tsx";
+import BeginStep from "./BeginStep.tsx";
 import ProofStep from "./ProofStep.tsx";
 import SignInLinks, { type SignInLinksClassNames } from "./SignInLinks.tsx";
 import SignInSteps, { type SignInStepsClassNames } from "./SignInSteps.tsx";
 import { gateStage } from "./signInFlow.ts";
 import Tx from "./Tx.tsx";
-import { card, errBox, ghost, input, muted, primary, warnBox } from "./ui.ts";
+import { card, errBox, muted, warnBox } from "./ui.ts";
 import { useT, type Translate } from "./useT.ts";
 
 type Stage = "begin" | "awaiting" | "checking";
@@ -98,14 +98,14 @@ const STEPS_LOOK: SignInStepsClassNames = {
 };
 
 const LINKS_LOOK: SignInLinksClassNames = {
-  root: "mt-4 space-y-2",
+  root: "mt-4 space-y-1.5",
   lead: `text-xs ${muted}`,
-  list: "grid grid-cols-1 sm:grid-cols-2 gap-2",
-  link: `${card} flex items-center gap-3 px-3 py-2.5 hover:border-[var(--tb-accent)] transition-colors`,
-  logo: "h-10 w-10 shrink-0 rounded-[10px]",
+  list: "grid grid-cols-2 gap-2",
+  link: `${card} flex items-center gap-2 px-2.5 py-2 hover:border-[var(--tb-accent)] transition-colors`,
+  logo: "h-8 w-8 shrink-0 rounded-[8px]",
   text: "min-w-0",
   name: "block text-sm font-medium",
-  line: `block text-xs leading-snug ${muted}`,
+  line: `hidden sm:block text-[0.6875rem] leading-snug ${muted}`,
   credit: `text-[0.625rem] leading-relaxed ${muted}`,
 };
 
@@ -153,7 +153,6 @@ export default function NpubGate({
   const reading = npubFromInput(trimmed);
   const isAddress = "address" in reading;
   const asksProof = isNpub || isAddress;
-  const valid = isNsec || asksProof;
 
   function reuseRecent(entry: RecentLogin) {
     setStoredNpub(entry.npub);
@@ -270,7 +269,7 @@ export default function NpubGate({
       {/* Once the message is out, the card is the page: the words about the place step aside. */}
       {stage === "begin" && welcome && <div className={cx("text-sm mb-2", c.welcome)}>{welcome}</div>}
       {stage === "begin" && (
-        <p className={cx(`text-sm mb-4 ${muted}`, c.register)}>
+        <p className={cx(`text-xs leading-relaxed mb-3 ${muted}`, c.register)}>
           {t("signin.register", { appName })}
         </p>
       )}
@@ -311,56 +310,20 @@ export default function NpubGate({
 
       <div className={`${card} p-3 sm:p-4 space-y-3`}>
         {stage === "begin" ? (
-          <>
-            <label className={`block text-xs uppercase tracking-wider ${muted}`} htmlFor="tb-npub-field">
-              {t("signin.field.label")}
-            </label>
-            <input
-              id="tb-npub-field"
-              data-tour="tb.gate.npub"
-              type={isNsec ? "password" : "text"}
-              value={value}
-              onChange={(e) => {
-                setValue(e.target.value);
-                setGeneratedHint(false);
-              }}
-              onKeyDown={(e) => {
-                if (e.key !== "Enter" || !valid || busy) return;
-                if (isNsec) signInWithNsec();
-                else void begin();
-              }}
-              placeholder={t("signin.field.placeholder")}
-              spellCheck={false}
-              autoCapitalize="off"
-              autoCorrect="off"
-              className={input}
-            />
-            {isNpub && "npub" in reading && <NpubChip npub={reading.npub} />}
-            {generatedHint && (
-              <div className={warnBox}>
-                <Tx k="signin.generated" components={{ b: <b /> }} />
-              </div>
-            )}
-            <button
-              type="button"
-              onClick={() => (isNsec ? signInWithNsec() : void begin())}
-              disabled={!valid || busy}
-              className={primary}
-              data-tour="tb.gate.send"
-            >
-              {busy ? t("signin.sending") : asksProof ? t("signin.sendMessage") : t("signin.signIn")}
-            </button>
-            {isNsec && <p className={`text-xs ${muted}`}>{t("signin.nsecStays")}</p>}
-            {asksProof && (
-              <p className={`text-xs ${muted}`}>
-                {t("signin.npubExplain")}
-              </p>
-            )}
-            <p className={`text-xs pt-1 ${muted}`}>{t("signin.needIdentity")}</p>
-            <button type="button" onClick={generateKey} className={ghost}>
-              {t("signin.generate")}
-            </button>
-          </>
+          <BeginStep
+            value={value}
+            onChange={(v) => {
+              setValue(v);
+              setGeneratedHint(false);
+            }}
+            onSubmit={() => (isNsec ? signInWithNsec() : void begin())}
+            onGenerate={generateKey}
+            isNsec={isNsec}
+            asksProof={asksProof}
+            npub={isNpub && "npub" in reading ? reading.npub : undefined}
+            busy={busy}
+            generated={generatedHint}
+          />
         ) : (
           <ProofStep
             nonce={nonce}
