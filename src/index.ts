@@ -98,11 +98,14 @@ export {
   type AttestationVerdict,
 } from "./courier/attestation.ts";
 export {
+  approvalValues,
   buildCourierReply,
   COURIER_FORM_DIALECT,
   COURIER_KINDS,
   CourierFormError,
+  fieldChoices,
   initialValues,
+  isChoiceField,
   isRelayUrl,
   parseCourierForm,
   type CourierField,

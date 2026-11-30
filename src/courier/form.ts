@@ -23,6 +23,8 @@ export interface CourierField {
   description?: string;
   default?: string;
   examples?: string[];
+  /** Allowed values (`enum` in the schema), if the field is a closed set. */
+  enum?: string[];
   /** A secret: show as a password box, never echo it back. */
   sensitive: boolean;
   required: boolean;
@@ -103,6 +105,7 @@ export function parseCourierForm(input: string | unknown): CourierForm {
       if (!isObj(p) || p.type !== "string") throw new CourierFormError(`Field ${name} is not a text field.`);
       const order = typeof p.propertyOrder === "number" ? p.propertyOrder : Number.MAX_SAFE_INTEGER;
       const examples = Array.isArray(p.examples) ? p.examples.filter((e): e is string => typeof e === "string") : undefined;
+      const enumerated = Array.isArray(p.enum) ? p.enum.filter((e): e is string => typeof e === "string") : undefined;
       const field: CourierField = {
         name,
         title: str(p.title) || name,
@@ -112,6 +115,7 @@ export function parseCourierForm(input: string | unknown): CourierForm {
       if (str(p.description)) field.description = p.description as string;
       if (str(p.default)) field.default = p.default as string;
       if (examples?.length) field.examples = examples;
+      if (enumerated?.length) field.enum = enumerated;
       return { field, order, index };
     })
     .sort((a, b) => a.order - b.order || a.index - b.index)
@@ -157,4 +161,39 @@ export function buildCourierReply(form: CourierForm, values: Record<string, stri
 /** The values a form starts with: each field's default, else empty. */
 export function initialValues(form: CourierForm): Record<string, string> {
   return Object.fromEntries(form.fields.map((f) => [f.name, f.default ?? ""]));
+}
+
+/** Offered or allowed values, examples first then enum, each value once. */
+export function fieldChoices(field: CourierField): string[] {
+  const out: string[] = [];
+  const seen = new Set<string>();
+  for (const v of [...(field.examples ?? []), ...(field.enum ?? [])]) {
+    if (!v || seen.has(v)) continue;
+    seen.add(v);
+    out.push(v);
+  }
+  return out;
+}
+
+export function isChoiceField(field: CourierField): boolean {
+  return fieldChoices(field).length > 0;
+}
+
+/**
+ * An approval's reply values: choice fields keep what the patron picked (or
+ * their default); empty non-choice fields become "approved", because the
+ * signed reply is the proof and those values are immaterial.
+ */
+export function approvalValues(form: CourierForm, values: Record<string, string> = {}): Record<string, string> {
+  const out: Record<string, string> = {};
+  for (const f of form.fields) {
+    const picked = (values[f.name] ?? "").trim();
+    if (isChoiceField(f)) {
+      const value = picked || (f.default ?? "").trim();
+      if (value) out[f.name] = value;
+    } else {
+      out[f.name] = picked || "approved";
+    }
+  }
+  return out;
 }

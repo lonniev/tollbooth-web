@@ -416,15 +416,24 @@ Secure Courier page (courier.tollbooth-dpyc.com).
 - Enrol: `PasskeySigner.enroll({ channel })` generates a key and returns its
   nsec once for the page to show, or `enroll({ channel, nsec })` imports one.
   It creates a discoverable passkey for rpId `tollbooth-dpyc.com` with user
-  verification required and user.id = the pubkey.
+  verification required and user.id = the pubkey. Create does not set
+  `authenticatorAttachment` or `hints`, so the OS can offer every passkey
+  provider on the device. When create omits PRF results (or reports
+  `prf.enabled === false`), enrolment always tries `credentials.get()` for
+  the new credential and only then throws `PrfUnsupportedError`.
 - Wrap: the passkey's PRF output, through HKDF-SHA256 (salt
   `tollbooth-courier/kek/v1`), is a non-extractable AES-GCM-256 key. The nsec
   is wrapped with a fresh IV and the pubkey bound in as AAD, and stored in
   IndexedDB. Never published to a relay, never exported: losing the device or
   the passkey loses this copy.
-- Unlock: `PasskeySigner.unlock({ channel })` asks for the passkey. The key is
-  decrypted only in the key-holder Worker, held for a short window (2 minutes
-  by default, 15 at most), then zero-filled; the next operation asks again.
+- Unlock: `PasskeySigner.unlock({ channel })` asks for the stored passkey
+  (`allowCredentials` is the wrap's credential id, so a leftover passkey
+  for this rpId cannot be chosen in its place). Create and get still set
+  no `authenticatorAttachment` or `hints`, so any provider that holds that
+  credential (Apple Passwords, 1Password, and others) may be offered. The
+  key is decrypted only in the key-holder Worker, held for a short window
+  (2 minutes by default, 15 at most), then zero-filled; the next operation
+  asks again.
 - Threat model: the Worker keeps the decrypted key out of the page's memory,
   not out of reach of a script injected into the page. The PRF output passes
   through the page on each unlock, and while unlocked any page script can ask
@@ -476,6 +485,13 @@ that request with any `Signer`:
 All of it is optional for the patron: a full Nostr client (Pricing Studio,
 Amber, Clave) answers the same DM unchanged. `fixtures/courier/` holds the
 contract fixtures from tollbooth-dpyc and says how to refresh them.
+
+`CourierForm` (`@tollbooth-dpyc/web/react`) draws a parsed form. An approval
+hides raw confirm-style fields, shows choice fields (examples and `enum`) as
+chips with the default selected, fills empty non-choice fields with
+"approved", and offers one Confirm & reply button (`approvalValues`). A
+credentials form is a normal field list, with secrets as password inputs.
+Headless via `classNames`.
 
 ### Guided tour
 

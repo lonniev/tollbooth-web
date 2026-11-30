@@ -106,6 +106,11 @@ export class PasskeySigner implements Signer {
 
   async #unlockFrom(records: VaultRecord[]): Promise<PasskeySigner> {
     const o = this.#o;
+    // Name only the wraps stored here (not an empty allow list). A stale
+    // passkey for this rpId — one left after forget(), or one from another
+    // device copy — must not be chosen in place of the wrap we can open.
+    // No authenticatorAttachment or hints are set, so any provider that
+    // holds one of these credentials may be offered.
     const got = await evaluatePrf({ credentials: o.credentials, rpId: o.rpId, credentialIds: records.map((r) => r.credentialId) });
     const record = records.find((r) => r.credentialId === got.credentialId);
     if (!record || (got.pubkey && got.pubkey !== record.pubkey)) {
