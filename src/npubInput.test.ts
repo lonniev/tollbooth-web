@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 import { generateSecretKey, getPublicKey, nip19 } from "nostr-tools";
 
-import { nip05Names, npubFromInput, npubHue, npubsFromText, resolveNip05, withNpubs } from "./npubInput.ts";
+import { lookupNip05, nip05Names, npubFromInput, npubHue, npubsFromText, resolveNip05, withNpubs } from "./npubInput.ts";
 
 const hex = getPublicKey(generateSecretKey());
 const npub = nip19.npubEncode(hex);
@@ -62,6 +62,48 @@ describe("NIP-05", () => {
     const asked: string[] = [];
     assert.equal(await resolveNip05("ada@evil/../x", nostrJson({ ada: hex }, asked)), null);
     assert.deepEqual(asked, []);
+  });
+});
+
+/** A fetch that answers every request with this status and body. */
+function answers(status: number, body: string) {
+  return async () => new Response(body, { status });
+}
+
+/** A fetch that fails as a browser does when CORS refuses it, or every time when `offline`. */
+function refused(offline: boolean, modes: (RequestMode | undefined)[] = []) {
+  return async (_url: string, init?: RequestInit) => {
+    modes.push(init?.mode);
+    if (offline || init?.mode !== "no-cors") throw new TypeError("Failed to fetch");
+    return new Response(null, { status: 200 });
+  };
+}
+
+describe("lookupNip05 says why an address yields no key", () => {
+  it("finds the key, for a name and for the domain's own _@ name", async () => {
+    assert.deepEqual(await lookupNip05("ada@example.org", nostrJson({ ada: hex })), { key: hex });
+    const asked: string[] = [];
+    assert.deepEqual(await lookupNip05("_@example.org", nostrJson({ _: hex.toUpperCase() }, asked)), { key: hex });
+    assert.deepEqual(asked, ["https://example.org/.well-known/nostr.json?name=_"]);
+  });
+
+  it("is unknown when the domain names no such person, or has no nostr.json", async () => {
+    assert.deepEqual(await lookupNip05("bob@example.org", nostrJson({ ada: hex })), { problem: "unknown" });
+    assert.deepEqual(await lookupNip05("bob@example.org", answers(404, "")), { problem: "unknown" });
+  });
+
+  it("is garbled when the domain answers with no usable nostr.json", async () => {
+    assert.deepEqual(await lookupNip05("ada@example.org", answers(500, "")), { problem: "garbled" });
+    assert.deepEqual(await lookupNip05("ada@example.org", answers(200, "<html>")), { problem: "garbled" });
+    assert.deepEqual(await lookupNip05("ada@example.org", nostrJson({ ada: "not-a-key" })), { problem: "garbled" });
+  });
+
+  it("tells a domain that refuses browsers from one that cannot be reached", async () => {
+    const modes: (RequestMode | undefined)[] = [];
+    assert.deepEqual(await lookupNip05("ada@example.org", refused(false, modes)), { problem: "blocked" });
+    assert.deepEqual(modes, [undefined, "no-cors"]);
+    assert.deepEqual(await lookupNip05("ada@example.org", refused(true)), { problem: "unreachable" });
+    assert.equal(await resolveNip05("ada@example.org", refused(true)), null);
   });
 });
 

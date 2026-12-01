@@ -380,9 +380,8 @@ const ja: Translation = {
   "peers.topUp": "チャージ",
   "peers.stop": "やめる",
   "peers.stopTitle": "このアカウントのスポンサーをやめる",
-  "peers.askByNpub": "npub でお願いする",
-  "peers.theirNpub": "相手の npub",
-  "peers.theirNpubPlaceholder": "相手の npub1…",
+  "peers.askByNpub": "npub または NIP-05 でお願いする",
+  "peers.theirNpub": "相手の npub または NIP-05 アドレス",
   "peers.askThem": "スポンサーになってもらう",
   "peers.offerThem": "スポンサーになると申し出る",
   "peers.dmSent": "<who/> に <phrase>{{nonce}}</phrase> と書かれた DM が届きます。承認されたら、許可を受け取ってください。",
@@ -610,6 +609,9 @@ const ja: Translation = {
   "npub.problem.secret": "これは秘密鍵です。ここには絶対に貼り付けないでください。",
   "npub.problem.notNpub": "「{{text}}」はnpubではありません。",
   "npub.problem.noAddress": "{{address}}はnpubを指していません。",
+  "npub.problem.unreachable": "{{address}}に接続できませんでした。接続を確認してから、もう一度お試しください。",
+  "npub.problem.blocked": "{{address}}：このドメインはブラウザーにnostr.jsonを読ませません。代わりにnpubを貼り付けてください。",
+  "npub.problem.garbled": "{{address}}：このドメインは使えるnostr.jsonを返しませんでした。代わりにnpubを貼り付けてください。",
   "npub.problem.tooMany": "npubは最大{{max}}個です。",
 };
 

@@ -30,6 +30,7 @@ export {
 export { signRequest } from "./requestSigning.ts";
 export {
   isNpub,
+  lookupNip05,
   nip05Names,
   NotAnNpubError,
   npubCard,
@@ -39,6 +40,7 @@ export {
   npubToHex,
   resolveNip05,
   withNpubs,
+  type Nip05Lookup,
   type NpubCard,
   type NpubReading,
 } from "./npubInput.ts";
