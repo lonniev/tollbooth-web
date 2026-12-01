@@ -21,6 +21,7 @@ import {
 import { shortNpub } from "../avatar.ts";
 import { afterApproval, afterAsk, askSides, grantEndsText, peerTarget, type AskPhase } from "../peers.ts";
 import { formatSats } from "../wallet.ts";
+import { NpubField } from "./NpubField.tsx";
 import TopUp from "./TopUp.tsx";
 import Tx from "./Tx.tsx";
 import { useT } from "./useT.ts";
@@ -203,11 +204,12 @@ function FundedAccount({ grant, onStop }: { grant: PatronGrant; onStop: () => vo
 
 function AskByNpub({ npub, onGranted }: { npub: string; onGranted: () => void }) {
   const t = useT();
-  const [typed, setTyped] = useState("");
+  /** The npub picked in the field: typed, pasted, or resolved from a NIP-05 address. */
+  const [picked, setPicked] = useState("");
   const [phase, setPhase] = useState<AskPhase>({ kind: "idle" });
   const [busy, setBusy] = useState(false);
   const [problem, setProblem] = useState("");
-  const target = peerTarget(typed, npub);
+  const target = peerTarget(picked, npub);
 
   async function attempt(step: () => Promise<void>) {
     setBusy(true);
@@ -238,7 +240,7 @@ function AskByNpub({ npub, onGranted }: { npub: string; onGranted: () => void })
       setPhase(next.phase);
       setProblem(next.problem);
       if (next.granted) {
-        setTyped("");
+        setPicked("");
         onGranted();
       }
     });
@@ -249,17 +251,11 @@ function AskByNpub({ npub, onGranted }: { npub: string; onGranted: () => void })
       <h3 className="tb-wallet-subtitle">{t("peers.askByNpub")}</h3>
       {phase.kind === "idle" ? (
         <>
-          <input
-            type="text"
-            value={typed}
-            onChange={(e) => setTyped(e.target.value)}
-            placeholder={t("peers.theirNpubPlaceholder")}
-            aria-label={t("peers.theirNpub")}
-            autoCapitalize="off"
-            autoCorrect="off"
-            spellCheck={false}
-            disabled={busy}
-            className="tb-wallet-input tb-wallet-custom"
+          <NpubField
+            value={picked}
+            onChange={setPicked}
+            label={t("peers.theirNpub")}
+            look={{ inputClassName: "tb-wallet-input", buttonClassName: "tb-wallet-action" }}
           />
           <div className="tb-wallet-row">
             <button type="button" onClick={() => void ask(false)} disabled={!ready} className="tb-wallet-action tb-wallet-primary">

@@ -370,9 +370,8 @@ const es: Translation = {
   "peers.topUp": "Recargar",
   "peers.stop": "Dejar",
   "peers.stopTitle": "Dejar de patrocinar esta cuenta",
-  "peers.askByNpub": "Pedir por npub",
-  "peers.theirNpub": "Su npub",
-  "peers.theirNpubPlaceholder": "Su npub1…",
+  "peers.askByNpub": "Pedir por npub o NIP-05",
+  "peers.theirNpub": "Su npub o dirección NIP-05",
   "peers.askThem": "Pedirle que me patrocine",
   "peers.offerThem": "Ofrecerle mi patrocinio",
   "peers.dmSent": "<who/> recibe un DM marcado <phrase>{{nonce}}</phrase>. Cuando lo apruebe, recoge el permiso.",
@@ -585,6 +584,9 @@ const es: Translation = {
   "npub.problem.secret": "Es una clave secreta. Nunca la pegues aquí.",
   "npub.problem.notNpub": "«{{text}}» no es un npub.",
   "npub.problem.noAddress": "{{address}} no designa ningún npub.",
+  "npub.problem.unreachable": "No se pudo contactar con {{address}}. Revisa tu conexión y vuelve a intentarlo.",
+  "npub.problem.blocked": "{{address}}: ese dominio no deja que los navegadores lean su nostr.json. Pega el npub en su lugar.",
+  "npub.problem.garbled": "{{address}}: ese dominio no devolvió un nostr.json válido. Pega el npub en su lugar.",
   "npub.problem.tooMany": "Como máximo {{max}} npub.",
 };
 

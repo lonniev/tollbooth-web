@@ -360,9 +360,8 @@ const hi: Translation = {
   "peers.topUp": "टॉप अप",
   "peers.stop": "रोको",
   "peers.stopTitle": "इस खाते को स्पॉन्सर करना बंद करो",
-  "peers.askByNpub": "npub से पूछो",
-  "peers.theirNpub": "उनका npub",
-  "peers.theirNpubPlaceholder": "उनका npub1…",
+  "peers.askByNpub": "npub या NIP-05 से पूछो",
+  "peers.theirNpub": "उनका npub या NIP-05 पता",
   "peers.askThem": "उनसे मुझे स्पॉन्सर करने को कहो",
   "peers.offerThem": "उन्हें स्पॉन्सर करने का प्रस्ताव दो",
   "peers.dmSent": "<who/> को <phrase>{{nonce}}</phrase> वाला DM मिलेगा। उनके मंज़ूर करते ही अनुमति ले लो।",
@@ -573,6 +572,9 @@ const hi: Translation = {
   "npub.problem.secret": "यह गुप्त कुंजी है। इसे यहाँ कभी न चिपकाओ।",
   "npub.problem.notNpub": "“{{text}}” npub नहीं है।",
   "npub.problem.noAddress": "{{address}} किसी npub को नहीं दर्शाता।",
+  "npub.problem.unreachable": "{{address}} तक पहुँच नहीं हो सकी। अपना कनेक्शन जाँचो, फिर दोबारा कोशिश करो।",
+  "npub.problem.blocked": "{{address}}: यह डोमेन ब्राउज़र को अपना nostr.json पढ़ने नहीं देता। इसकी जगह npub चिपकाओ।",
+  "npub.problem.garbled": "{{address}}: इस डोमेन ने काम का nostr.json नहीं लौटाया। इसकी जगह npub चिपकाओ।",
   "npub.problem.tooMany": "अधिकतम {{max}} npub।",
 };
 

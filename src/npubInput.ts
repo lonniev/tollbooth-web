@@ -88,24 +88,57 @@ export function withNpubs(list: readonly string[], more: readonly string[]): str
 
 type Fetch = (url: string, init?: RequestInit) => Promise<Response>;
 
-/** The hex key a NIP-05 address names, or null. Only `https://<domain>/.well-known/nostr.json` is asked. */
-export async function resolveNip05(address: string, fetcher: Fetch = fetch): Promise<string | null> {
+/**
+ * What asking a NIP-05 address's domain found: the hex key it names, or why
+ * there is none. `unknown`: the domain answered, and names no such key.
+ * `unreachable`: nothing came back (offline, or no such host). `blocked`: the
+ * domain is up but does not let a browser read its nostr.json (no CORS header).
+ * `garbled`: the domain answered with something that is no nostr.json.
+ */
+export type Nip05Lookup = { key: string } | { problem: "unknown" | "unreachable" | "blocked" | "garbled" };
+
+/** The one way the browser asks a domain anything: no cookies, no referrer, no redirects. */
+const ASK: RequestInit = { redirect: "error", credentials: "omit", referrerPolicy: "no-referrer" };
+
+/**
+ * Look a NIP-05 address up at `https://<domain>/.well-known/nostr.json`, and
+ * nowhere else. A fetch that fails is asked once more without CORS: an opaque
+ * answer means the host is up and only the browser was refused, which is a
+ * different fix (the domain's) from being offline (the user's).
+ */
+export async function lookupNip05(address: string, fetcher: Fetch = fetch): Promise<Nip05Lookup> {
   const m = ADDRESS.exec(address.trim());
-  if (!m) return null;
+  if (!m) return { problem: "unknown" };
   const [, name, domain] = m;
+  const url = `https://${domain}/.well-known/nostr.json?name=${encodeURIComponent(name)}`;
+  let r: Response;
   try {
-    const r = await fetcher(`https://${domain}/.well-known/nostr.json?name=${encodeURIComponent(name)}`, {
-      redirect: "error",
-      credentials: "omit",
-      referrerPolicy: "no-referrer",
-    });
-    if (!r.ok) return null;
-    const body = (await r.json()) as { names?: Record<string, unknown> };
-    const key = body?.names?.[name] ?? body?.names?.[name.toLowerCase()];
-    return typeof key === "string" && HEX_KEY.test(key) ? key.toLowerCase() : null;
+    r = await fetcher(url, ASK);
   } catch {
-    return null;
+    try {
+      await fetcher(url, { ...ASK, mode: "no-cors" });
+      return { problem: "blocked" };
+    } catch {
+      return { problem: "unreachable" };
+    }
   }
+  if (r.status === 404) return { problem: "unknown" };
+  if (!r.ok) return { problem: "garbled" };
+  let body: { names?: Record<string, unknown> };
+  try {
+    body = (await r.json()) as typeof body;
+  } catch {
+    return { problem: "garbled" };
+  }
+  const key = body?.names?.[name] ?? body?.names?.[name.toLowerCase()];
+  if (key === undefined) return { problem: "unknown" };
+  return typeof key === "string" && HEX_KEY.test(key) ? { key: key.toLowerCase() } : { problem: "garbled" };
+}
+
+/** The hex key a NIP-05 address names, or null: `lookupNip05` without the reason. */
+export async function resolveNip05(address: string, fetcher: Fetch = fetch): Promise<string | null> {
+  const found = await lookupNip05(address, fetcher);
+  return "key" in found ? found.key : null;
 }
 
 /** True when the address names exactly this npub's key. */

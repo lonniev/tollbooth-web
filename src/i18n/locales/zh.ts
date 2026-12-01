@@ -360,9 +360,8 @@ const zh: Translation = {
   "peers.topUp": "充值",
   "peers.stop": "停止",
   "peers.stopTitle": "停止赞助这个账户",
-  "peers.askByNpub": "通过 npub 邀请",
-  "peers.theirNpub": "对方的 npub",
-  "peers.theirNpubPlaceholder": "对方的 npub1…",
+  "peers.askByNpub": "通过 npub 或 NIP-05 邀请",
+  "peers.theirNpub": "对方的 npub 或 NIP-05 地址",
   "peers.askThem": "请对方赞助我",
   "peers.offerThem": "我来赞助对方",
   "peers.dmSent": "<who/> 会收到一条标记为 <phrase>{{nonce}}</phrase> 的私信。对方批准后，就可以领取授权。",
@@ -573,6 +572,9 @@ const zh: Translation = {
   "npub.problem.secret": "这是私钥。切勿粘贴到这里。",
   "npub.problem.notNpub": "“{{text}}”不是 npub。",
   "npub.problem.noAddress": "{{address}} 未指向任何 npub。",
+  "npub.problem.unreachable": "无法连接 {{address}}。请检查网络连接后重试。",
+  "npub.problem.blocked": "{{address}}：该域名不允许浏览器读取其 nostr.json。请改为粘贴 npub。",
+  "npub.problem.garbled": "{{address}}：该域名未返回可用的 nostr.json。请改为粘贴 npub。",
   "npub.problem.tooMany": "最多 {{max}} 个 npub。",
 };
 

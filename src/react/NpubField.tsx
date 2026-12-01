@@ -11,7 +11,7 @@ import { useEffect, useState, type ClipboardEvent, type KeyboardEvent } from "re
 import { BadgeCheck, Check, Copy, UserPlus, X } from "lucide-react";
 
 import { shortNpub } from "../avatar.ts";
-import { npubCard, npubFromInput, npubHue, npubsFromText, resolveNip05, withNpubs, type NpubCard } from "../npubInput.ts";
+import { lookupNip05, npubCard, npubFromInput, npubHue, npubsFromText, withNpubs, type NpubCard } from "../npubInput.ts";
 import { nip19 } from "nostr-tools";
 import { useT } from "./useT.ts";
 
@@ -75,6 +75,14 @@ interface Typing {
   looking: string;
 }
 
+/** What to say when an address yields no npub, by why it did not. */
+const ADDRESS_PROBLEM = {
+  unknown: "npub.problem.noAddress",
+  unreachable: "npub.problem.unreachable",
+  blocked: "npub.problem.blocked",
+  garbled: "npub.problem.garbled",
+} as const;
+
 /** The typing box both fields share: reads what was entered, resolves an address, hands back npubs. */
 function useTyping(onNpubs: (npubs: string[]) => boolean | void) {
   const t = useT();
@@ -88,9 +96,9 @@ function useTyping(onNpubs: (npubs: string[]) => boolean | void) {
       if ("npub" in r) found.push(r.npub);
       else if ("address" in r) {
         setS((x) => ({ ...x, looking: r.address, problem: "" }));
-        const key = await resolveNip05(r.address);
-        if (!key) return setS({ text, problem: t("npub.problem.noAddress", { address: r.address }), looking: "" });
-        found.push(nip19.npubEncode(key));
+        const lookup = await lookupNip05(r.address);
+        if ("problem" in lookup) return setS({ text, problem: t(ADDRESS_PROBLEM[lookup.problem], { address: r.address }), looking: "" });
+        found.push(nip19.npubEncode(lookup.key));
       } else if (r.problem === "secret") {
         return setS({ text: "", problem: t("npub.problem.secret"), looking: "" });
       } else if (r.problem === "notNpub") {
