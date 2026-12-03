@@ -1,1 +1,0 @@
-- The wallet can name and mark each credit tranche the same way it already names amount tiles. Pass `decorateTranche`; with no hook the list is unchanged.
