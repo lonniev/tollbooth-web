@@ -175,8 +175,8 @@ An amount tile only fills the amount; the invoice is made by the explicit
 and Open checkout, and is checked on its own until it settles.
 
 A site restyles it with the variables in `wallet.css`, may decorate the
-`.tb-wallet-*` boxes, and may name and mark the tiles. `wallet.css` brings
-`price-sheet.css` with it.
+`.tb-wallet-*` boxes, and may name and mark the amount tiles and the credit
+tranches. `wallet.css` brings `price-sheet.css` with it.
 
 ```css
 @import "@tollbooth-dpyc/web/theme.css";
@@ -185,7 +185,10 @@ A site restyles it with the variables in `wallet.css`, may decorate the
 ```
 
 ```tsx
-<Wallet decorateTile={(sats) => ({ name: sats >= 5_000 ? "Harvest" : "Seed", mark: <Sprout size={20} /> })} />
+<Wallet
+  decorateTile={(sats) => ({ name: sats >= 5_000 ? "Harvest" : "Seed", mark: <Sprout size={20} /> })}
+  decorateTranche={(tr) => ({ name: tr.amount_sats >= 5_000 ? "Harvest" : "Seed", mark: <Sprout size={20} /> })}
+/>
 ```
 
 ### Time zone
