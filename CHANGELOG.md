@@ -2,6 +2,12 @@
 
 Changes not yet released live in `changelog.d/`, one file per change — see the README there for why, and `scripts/changelog.py` for what folds them in at release time.
 
+## [4.11.0] — 2026-12-02
+
+### Added
+
+- The wallet can name and mark each credit tranche the same way it already names amount tiles. Pass `decorateTranche`; with no hook the list is unchanged.
+
 ## [4.10.0] — 2026-12-01
 
 ### Added
