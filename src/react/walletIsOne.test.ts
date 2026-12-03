@@ -26,7 +26,7 @@ test("a site may show an invoice as a code and offer the wallet chooser, neither
 
 test("the wallet takes decoration and nothing that changes its layout or scope", () => {
   const props = [...wallet.matchAll(/export (?:default )?function \w+\(\{([^}]*)\}/g)].map((m) => m[1].trim());
-  assert.deepEqual(props, ["decorateTile", "decorateTile", "decorateTile"]);
+  assert.deepEqual(props, ["decorateTile", "decorateTile, decorateTranche", "decorateTile, decorateTranche"]);
 });
 
 test("the amounts are the brand's", () => {

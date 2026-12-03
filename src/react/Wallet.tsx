@@ -2,7 +2,8 @@
  * The patron's wallet at this operator: one layout, one scope and one behavior on
  * every Tollbooth DPYC™ site. It is the brand, so it has no layout props. A site
  * says where it goes, restyles it through the variables in `wallet.css`, and may
- * name and mark the amount tiles (`decorateTile`).
+ * name and mark the amount tiles (`decorateTile`) and the credit tranches
+ * (`decorateTranche`).
  *
  * A balance nobody has read is a dash, never 0: showing 0 to someone with funds
  * sends them to buy credits they already own.
@@ -18,6 +19,7 @@ import {
   type CreditTranche,
 } from "../standardTools.ts";
 import CouponsPanel from "./CouponsPanel.tsx";
+import Tranches from "./Tranches.tsx";
 import { TB_TARGETS } from "../tour/tours.ts";
 import { formatSats } from "../wallet.ts";
 import { useT } from "./useT.ts";
@@ -32,6 +34,9 @@ export interface TileDecoration {
 }
 
 export type DecorateTile = (sats: number) => TileDecoration | undefined;
+
+/** A name and mark for one active credit tranche, e.g. "French roast" and 🔥. */
+export type DecorateTranche = (tr: CreditTranche) => TileDecoration | undefined;
 
 function Balance({ bal, error, refresh }: { bal: CheckBalanceResult | null; error: string | null; refresh: () => Promise<void> }) {
   const [, zone] = useTimezone();
@@ -68,23 +73,6 @@ function Balance({ bal, error, refresh }: { bal: CheckBalanceResult | null; erro
 }
 
 
-function Tranches({ tranches }: { tranches: CreditTranche[] }) {
-  const [, zone] = useTimezone();
-  const t = useT();
-  return (
-    <section className="tb-wallet-section tb-wallet-tranches" data-tour={TB_TARGETS.walletTranches}>
-      <h2 className="tb-wallet-title">{t("wallet.tranches")}</h2>
-      <ul className="tb-wallet-list">
-        {tranches.map((tr) => (
-          <li key={tr.id} className="tb-wallet-line">
-            <span>{t("wallet.trancheLine", { remaining: formatSats(tr.remaining_sats), amount: formatSats(tr.amount_sats) })}</span>
-            <span>{tr.expires_at ? t("wallet.trancheExpires", { date: formatDate(tr.expires_at, zone) }) : t("wallet.trancheNoExpiry")}</span>
-          </li>
-        ))}
-      </ul>
-    </section>
-  );
-}
 
 function Statement() {
   const [, zone] = useTimezone();
@@ -190,7 +178,7 @@ export function BalanceAndTopUp({ decorateTile }: { decorateTile?: DecorateTile 
   );
 }
 
-function Funds({ decorateTile }: { decorateTile?: DecorateTile }) {
+function Funds({ decorateTile, decorateTranche }: { decorateTile?: DecorateTile; decorateTranche?: DecorateTranche }) {
   const { bal, error, refresh } = useBalance();
   const t = useT();
   return (
@@ -198,15 +186,15 @@ function Funds({ decorateTile }: { decorateTile?: DecorateTile }) {
       <h1 className="tb-wallet-heading">{t("wallet.heading")}</h1>
       <Balance bal={bal} error={error} refresh={refresh} />
       <TopUp onSettled={refresh} decorateTile={decorateTile} />
-      {bal?.tranches && bal.tranches.length > 0 && <Tranches tranches={bal.tranches} />}
+      {bal?.tranches && bal.tranches.length > 0 && <Tranches tranches={bal.tranches} decorateTranche={decorateTranche} />}
       <CouponsPanel />
     </>
   );
 }
 
 /** The wallet above its statement, for a page that puts the statement lower down. */
-export function WalletFunds({ decorateTile }: { decorateTile?: DecorateTile }) {
-  return <div className="tb-wallet"><Funds decorateTile={decorateTile} /></div>;
+export function WalletFunds({ decorateTile, decorateTranche }: { decorateTile?: DecorateTile; decorateTranche?: DecorateTranche }) {
+  return <div className="tb-wallet"><Funds decorateTile={decorateTile} decorateTranche={decorateTranche} /></div>;
 }
 
 /** The statement, for a page showing `WalletFunds`. */
@@ -215,10 +203,10 @@ export function WalletStatement() {
 }
 
 /** The whole wallet, always in this order. */
-export default function Wallet({ decorateTile }: { decorateTile?: DecorateTile }) {
+export default function Wallet({ decorateTile, decorateTranche }: { decorateTile?: DecorateTile; decorateTranche?: DecorateTranche }) {
   return (
     <div className="tb-wallet">
-      <Funds decorateTile={decorateTile} />
+      <Funds decorateTile={decorateTile} decorateTranche={decorateTranche} />
       <Statement />
     </div>
   );

@@ -133,7 +133,7 @@ export {
 } from "./LanguageChooser.tsx";
 export { default as InvoiceQr } from "./InvoiceQr.tsx";
 export { default as WalletChooser, type WalletChooserProps } from "./WalletChooser.tsx";
-export { default as Wallet, BalanceAndTopUp, WalletFunds, WalletStatement, type DecorateTile, type TileDecoration } from "./Wallet.tsx";
+export { default as Wallet, BalanceAndTopUp, WalletFunds, WalletStatement, type DecorateTile, type DecorateTranche, type TileDecoration } from "./Wallet.tsx";
 export { useTimezone } from "./useTimezone.ts";
 export { useProperty } from "./useProperty.ts";
 export {
