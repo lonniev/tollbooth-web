@@ -110,10 +110,10 @@ describe("the tour offer in Chromium", () => {
     assert.deepEqual(await ask(page, "held"), []);
   });
 
-  it("prints Esc on the No button where there is a keyboard, and not on a touch screen", async () => {
+  it("prints Esc on the No button on a desk and on a touch screen", async () => {
     const desk = await opened();
     assert.deepEqual(await ask(desk, "no"), { text: "No Esc", keyShown: true, shortcut: "Escape" });
     const phone = await opened(true);
-    assert.equal((await ask(phone, "no")).keyShown, false);
+    assert.deepEqual(await ask(phone, "no"), { text: "No Esc", keyShown: true, shortcut: "Escape" });
   });
 });
