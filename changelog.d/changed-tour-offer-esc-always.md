@@ -1,1 +1,0 @@
-- The "A tour?" offer always shows the `Esc` key cap on the No button, on a phone as well as on a mouse or trackpad. The ✕ was already always shown.
