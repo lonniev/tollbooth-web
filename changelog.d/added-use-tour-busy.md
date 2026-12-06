@@ -1,0 +1,1 @@
+- `useTour(page, { busy })`: while `busy` is true the quiet-while offer waits, so a site can keep "A tour?" from interrupting a round in progress. A tour asked for from a guide still starts, and is not stopped when `busy` turns true. `offerDue` takes the same flag as an optional fifth argument.

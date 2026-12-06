@@ -542,7 +542,11 @@ Who sees it: a new device starts with the live tutorial on; a device that
 already holds a patron npub starts with it off. On a page that is due, after
 ten seconds untouched (`configureTollbooth({ tourIdleMs })`, or
 `TourProvider idleMs`), a centred popover asks whether they would like a tour;
-Yes starts it, No marks the page. A step whose control is absent is skipped;
+Yes starts it, No marks the page; Esc, the ✕ and a tap outside all answer No,
+and while the question is open the rest of the page is `inert`, so nothing
+behind it takes a tap or a key. A page in the middle of something the offer
+would interrupt, such as a round of a game, passes `useTour(page, { busy })`:
+the offer waits, and a tour asked for from a guide still starts. A step whose control is absent is skipped;
 a step with `before` has the page open something first, by the name the page
 registered in `actions`. "Stop the tutorial" sits in every popover. The site's
 own switch and replay button take their mechanics from `useTourSwitch()` and

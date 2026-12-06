@@ -1,0 +1,1 @@
+- The "A tour?" offer shows a ✕, and an `Esc` key cap on the No button where there is a keyboard. Esc, the ✕ and a tap outside all answer No, which marks the page. While the question is open the rest of the page is set `inert`, so a touch, Enter or Space cannot reach a board that is still running behind it.

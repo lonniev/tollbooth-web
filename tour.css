@@ -94,6 +94,21 @@
   gap: 8px;
   margin-top: 14px;
 }
+/* The key the No button answers to, printed only where a keyboard is likely. */
+.tb-tour .tb-tour-key {
+  display: none;
+  margin-left: 4px;
+  padding: 0 5px;
+  font-family: inherit;
+  font-size: 10.5px;
+  line-height: 16px;
+  border: 1px solid currentColor;
+  border-radius: 4px;
+  opacity: 0.7;
+}
+@media (hover: hover) and (pointer: fine) {
+  .tb-tour .tb-tour-key { display: inline-block; }
+}
 /* The offer has no element to point at; it sits in the middle of the page. */
 .tb-tour.tb-tour-offer .driver-popover-arrow { display: none; }
 /* The arrow takes the surface colour on whichever side it points from. */

@@ -80,13 +80,22 @@ export interface UseTourOptions {
   actions?: TourActions;
   /** False while the page has yet to draw what the tour points at. */
   ready?: boolean;
+  /**
+   * True while the person is in the middle of something the offer would
+   * interrupt, such as a round of a game. The quiet-while offer waits; a tour
+   * the person asked for, from a guide, still starts, and is not stopped when
+   * this turns true.
+   */
+  busy?: boolean;
 }
 
 /** Ask for this page's tour, if this device is due it. */
-export function useTour(page: string, { actions, ready = true }: UseTourOptions = {}): void {
+export function useTour(page: string, { actions, ready = true, busy = false }: UseTourOptions = {}): void {
   const ctx = useContext(Ctx);
   const acts = useRef(actions);
   acts.current = actions;
+  const occupied = useRef(busy);
+  occupied.current = busy;
   const due = ctx ? shouldRun(ctx.prefs, page) : false;
   const atOnce = ctx?.prefs.replay === page;
   const update = ctx?.update;
@@ -119,7 +128,7 @@ export function useTour(page: string, { actions, ready = true }: UseTourOptions 
     const touched = () => { last = Date.now(); };
     for (const ev of ACTIVITY_EVENTS) window.addEventListener(ev, touched, { passive: true, capture: true });
     const tick = window.setInterval(() => {
-      if (!offerDue(last, Date.now(), document.visibilityState === "visible", idleMs)) return;
+      if (!offerDue(last, Date.now(), document.visibilityState === "visible", idleMs, occupied.current)) return;
       window.clearInterval(tick);
       for (const ev of ACTIVITY_EVENTS) window.removeEventListener(ev, touched, { capture: true });
       offer = offerTour({
