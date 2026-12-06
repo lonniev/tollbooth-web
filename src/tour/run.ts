@@ -159,8 +159,7 @@ function holdPage(): () => void {
 
 /**
  * The question a page asks after a quiet while, centred, with Yes and No.
- * Esc, the ✕ and a tap outside all answer No; Esc is printed beside it where
- * there is a keyboard to press it on.
+ * Esc, the ✕ and a tap outside all answer No; Esc is always printed beside it.
  */
 export function offerTour(hooks: OfferHooks, given?: OfferWords): Offer {
   const words: OfferWords = given ?? {
