@@ -2,6 +2,12 @@
 
 Changes not yet released live in `changelog.d/`, one file per change — see the README there for why, and `scripts/changelog.py` for what folds them in at release time.
 
+## [4.12.1] — 2026-12-06
+
+### Changed
+
+- The "A tour?" offer always shows the `Esc` key cap on the No button, on a phone as well as on a mouse or trackpad. The ✕ was already always shown.
+
 ## [4.12.0] — 2026-12-06
 
 ### Added
