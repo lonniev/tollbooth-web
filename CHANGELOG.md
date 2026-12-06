@@ -2,6 +2,16 @@
 
 Changes not yet released live in `changelog.d/`, one file per change — see the README there for why, and `scripts/changelog.py` for what folds them in at release time.
 
+## [4.12.0] — 2026-12-06
+
+### Added
+
+- `useTour(page, { busy })`: while `busy` is true the quiet-while offer waits, so a site can keep "A tour?" from interrupting a round in progress. A tour asked for from a guide still starts, and is not stopped when `busy` turns true. `offerDue` takes the same flag as an optional fifth argument.
+
+### Fixed
+
+- The "A tour?" offer shows a ✕, and an `Esc` key cap on the No button where there is a keyboard. Esc, the ✕ and a tap outside all answer No, which marks the page. While the question is open the rest of the page is set `inert`, so a touch, Enter or Space cannot reach a board that is still running behind it.
+
 ## [4.11.0] — 2026-12-02
 
 ### Added
