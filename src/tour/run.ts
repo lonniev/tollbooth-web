@@ -145,7 +145,23 @@ export interface Offer {
   dismiss(): void;
 }
 
-/** The question a page asks after a quiet while, centred, with Yes and No. */
+/**
+ * Everything on the page but the tour's own popover, set aside while a question
+ * is open. driver.js shields the page from the pointer; `inert` also keeps a
+ * touch, a focused button's Enter or Space, and a screen reader's cursor from
+ * reaching a board that is still running behind it. Returns the way back.
+ */
+function holdPage(): () => void {
+  const held = [...document.body.children].filter((el): el is HTMLElement => el instanceof HTMLElement && !el.inert);
+  for (const el of held) el.inert = true;
+  return () => { for (const el of held) el.inert = false; };
+}
+
+/**
+ * The question a page asks after a quiet while, centred, with Yes and No.
+ * Esc, the ✕ and a tap outside all answer No; Esc is printed beside it where
+ * there is a keyboard to press it on.
+ */
 export function offerTour(hooks: OfferHooks, given?: OfferWords): Offer {
   const words: OfferWords = given ?? {
     title: translate("tour.offer.title"),
@@ -155,6 +171,7 @@ export function offerTour(hooks: OfferHooks, given?: OfferWords): Offer {
   };
   let answered = false;
   let quiet = false;
+  let release = (): void => {};
   const d = driver({
     popoverClass: `${POPOVER_CLASS} tb-tour-offer`,
     showButtons: [],
@@ -167,6 +184,11 @@ export function offerTour(hooks: OfferHooks, given?: OfferWords): Offer {
       no.type = "button";
       no.className = "tb-tour-no";
       no.textContent = words.no;
+      no.setAttribute("aria-keyshortcuts", "Escape");
+      const key = document.createElement("kbd");
+      key.className = "tb-tour-key";
+      key.textContent = "Esc";
+      no.append(" ", key);
       no.addEventListener("click", () => { answered = true; d.destroy(); hooks.onNo(); });
       const yes = document.createElement("button");
       yes.type = "button";
@@ -180,12 +202,15 @@ export function offerTour(hooks: OfferHooks, given?: OfferWords): Offer {
       popover.wrapper.appendChild(row);
     },
     onDestroyed() {
+      release();
       if (!answered && !quiet) hooks.onNo();
     },
   });
   return {
     show() {
-      d.highlight({ popover: { title: words.title, description: words.says } });
+      release = holdPage();
+      // The ✕ only: Yes and No are drawn below, in the order a question has them.
+      d.highlight({ popover: { title: words.title, description: words.says, showButtons: ["close"] } });
     },
     dismiss() {
       quiet = true;

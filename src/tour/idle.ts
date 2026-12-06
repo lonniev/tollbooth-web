@@ -21,8 +21,10 @@ export function idleThreshold(configured: number | undefined, override?: number)
 
 /**
  * Whether a page has sat untouched long enough. A hidden tab is never idle:
- * someone reading another tab has not gone quiet on this one.
+ * someone reading another tab has not gone quiet on this one. Neither is a
+ * page its site calls `busy`: a person mid-round who stops to think has not
+ * gone looking for where to start.
  */
-export function offerDue(lastActivityAt: number, now: number, visible: boolean, idleMs: number): boolean {
-  return visible && now - lastActivityAt >= idleMs;
+export function offerDue(lastActivityAt: number, now: number, visible: boolean, idleMs: number, busy = false): boolean {
+  return visible && !busy && now - lastActivityAt >= idleMs;
 }
