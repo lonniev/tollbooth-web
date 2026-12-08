@@ -33,6 +33,11 @@ async function send(to: string, body: string) {
   return { result, seen };
 }
 
+/** The kind-13 seal inside a wrap, opened with the recipient's key. */
+function sealOf(wrap: NostrEvent, recipient: Uint8Array): NostrEvent {
+  return JSON.parse(nip44.decrypt(wrap.content, nip44.getConversationKey(recipient, wrap.pubkey)));
+}
+
 /** A NIP-07 extension holding `sk`. */
 function extension(sk: Uint8Array) {
   return {
@@ -80,6 +85,22 @@ describe("sendDm", () => {
     assert.equal(opened.content, "hello");
     assert.equal(opened.pubkey, getPublicKey(me));
     assert.equal(unwrapEvent(seen[1], me).content, "hello");
+  });
+
+  it("PINNED (before the change): wrap and seal times are blurred up to two days back, as NIP-59 suggests", async () => {
+    const me = generateSecretKey();
+    const them = generateSecretKey();
+    setSessionNsec(nip19.nsecEncode(me));
+    const to = nip19.npubEncode(getPublicKey(them));
+    const now = Math.floor(Date.now() / 1000);
+    const ages: number[] = [];
+    for (let i = 0; i < 30; i++) {
+      const { seen } = await send(to, "hi");
+      ages.push(now - seen[0].created_at);
+      ages.push(now - sealOf(seen[0], them).created_at);
+    }
+    assert.ok(ages.every((a) => a >= -5 && a <= 2 * 24 * 60 * 60 + 5), "never newer than now, never older than two days");
+    assert.ok(ages.some((a) => a > 60 * 60), "some are an hour or more in the past");
   });
 
   it("with no signer, it says how to get one", async () => {
