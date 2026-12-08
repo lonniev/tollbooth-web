@@ -256,6 +256,15 @@ describe("the link and the round trip", () => {
     assert.deepEqual((filters[0] as [string, { kinds: number[]; "#p": string[] }])[1]["#p"], [await patron.getPublicKey()]);
   });
 
+  it("still reads three days back, so a wrap another client blurred into the past is heard", async () => {
+    let since = Infinity;
+    await findCourierRequest({
+      link, signer: patron, now,
+      query: async (_relay, filter) => { since = filter.since ?? Infinity; return []; },
+    });
+    assert.ok(since <= now - 2 * 24 * 60 * 60, "the NIP-59 blur is up to two days");
+  });
+
   it("no match, another npub's link, and an expired link", async () => {
     assert.equal(await findCourierRequest({ link: { ...link, nonce: "calm-otter-7" }, signer: patron, now, query: async () => [wire.gift_wrap] }), null);
     await assert.rejects(findCourierRequest({ link, signer: secretKeySigner(generateSecretKey()), now, query: async () => [] }), /another npub/);

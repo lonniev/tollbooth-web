@@ -33,6 +33,11 @@ async function send(to: string, body: string) {
   return { result, seen };
 }
 
+/** The kind-13 seal inside a wrap, opened with the recipient's key. */
+function sealOf(wrap: NostrEvent, recipient: Uint8Array): NostrEvent {
+  return JSON.parse(nip44.decrypt(wrap.content, nip44.getConversationKey(recipient, wrap.pubkey)));
+}
+
 /** A NIP-07 extension holding `sk`. */
 function extension(sk: Uint8Array) {
   return {
@@ -80,6 +85,33 @@ describe("sendDm", () => {
     assert.equal(opened.content, "hello");
     assert.equal(opened.pubkey, getPublicKey(me));
     assert.equal(unwrapEvent(seen[1], me).content, "hello");
+  });
+
+  it("stamps the wrap and the seal with the real send time, never blurred into the past", async () => {
+    const me = generateSecretKey();
+    const them = generateSecretKey();
+    setSessionNsec(nip19.nsecEncode(me));
+    const before = Math.floor(Date.now() / 1000);
+    const { seen } = await send(nip19.npubEncode(getPublicKey(them)), "hi");
+    const after = Math.floor(Date.now() / 1000);
+    for (const [wrap, key] of [[seen[0], them], [seen[1], me]] as const) {
+      assert.ok(wrap.created_at >= before && wrap.created_at <= after, "the wrap carries the real time");
+      const seal = sealOf(wrap, key);
+      assert.ok(seal.created_at >= before && seal.created_at <= after, "so does the seal");
+      assert.equal(unwrapEvent(wrap, key).created_at >= before, true, "and the rumor");
+    }
+  });
+
+  it("still hides the sender behind a throwaway key, and each wrap has its own", async () => {
+    const me = generateSecretKey();
+    const them = generateSecretKey();
+    setSessionNsec(nip19.nsecEncode(me));
+    const { seen } = await send(nip19.npubEncode(getPublicKey(them)), "hi");
+    assert.ok(seen.every((w) => w.pubkey !== getPublicKey(me) && w.pubkey !== getPublicKey(them)));
+    assert.notEqual(seen[0].pubkey, seen[1].pubkey);
+    assert.deepEqual(seen[0].tags, [["p", getPublicKey(them)]]);
+    assert.deepEqual(seen[1].tags, [["p", getPublicKey(me)]]);
+    assert.equal(sealOf(seen[0], them).pubkey, getPublicKey(me), "the seal is signed by the sender");
   });
 
   it("with no signer, it says how to get one", async () => {

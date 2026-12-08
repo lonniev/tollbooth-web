@@ -192,7 +192,8 @@ export async function findCourierRequest(opts: {
   const now = opts.now ?? Math.floor(Date.now() / 1000);
   if (link.expiresAt < now) throw new CourierLinkError("This request has expired. Ask for a new one.");
   const query = opts.query ?? poolQuery;
-  // A gift wrap's created_at is blurred up to two days back; the rumor inside carries the real time.
+  // We stamp wraps with the real time, but other NIP-17 clients blur a wrap's created_at up to two
+  // days back (NIP-59), so keep reading three days back: older clients must still be heard.
   const events = await query(link.relay, { kinds: [1059, 4], "#p": [me], since: now - 3 * 24 * 60 * 60, limit: 200 });
   const opened: OpenedDm[] = [];
   for (const ev of events) {
