@@ -13,8 +13,7 @@
  * reply goes to its rendezvous relay only).
  */
 
-import { getEventHash, type Event as NostrEvent } from "nostr-tools";
-import { createWrap } from "nostr-tools/nip59";
+import { finalizeEvent, generateSecretKey, getEventHash, nip44, type Event as NostrEvent } from "nostr-tools";
 import { SimplePool } from "nostr-tools/pool";
 import { translate } from "./i18n/index.ts";
 import { npubToHex } from "./npubInput.ts";
@@ -30,8 +29,6 @@ export const DM_RELAYS = [
 
 /** How long to wait for a recipient's inbox relay list. */
 const INBOX_WAIT_MS = 3000;
-/** NIP-59: a seal's time is blurred up to two days back. */
-const TWO_DAYS_S = 2 * 24 * 60 * 60;
 
 /** The signed-in npub can sign a DM here: a session key, or a NIP-07 signer that encrypts NIP-44. */
 export function canSendDm(): boolean {
@@ -60,6 +57,30 @@ export interface DmResult {
 export type Publish = (wrap: NostrEvent, relays: readonly string[]) => Promise<DmResult>;
 export type InboxLookup = (pubkeyHex: string) => Promise<string[]>;
 
+const nowSeconds = () => Math.floor(Date.now() / 1000);
+
+/**
+ * The kind-1059 gift wrap of `seal` for `recipientHex`, from a throwaway key,
+ * stamped with the real time.
+ *
+ * NIP-59 suggests blurring the seal's and wrap's times up to two days back
+ * (nostr-tools' `createWrap` does). We do not: DM relays drop or never serve an
+ * event that looks old (memlay, behind relay.snort.social, silently lost wraps
+ * backdated 45 hours or more while acknowledging them), and an old-looking wrap
+ * is a reply that never arrives. Delivery matters here; the wrap's author, the
+ * seal and the rumor stay hidden and encrypted, which is the confidentiality
+ * NIP-17 is for. Readers still look three days back, for other clients' wraps.
+ */
+function giftWrap(seal: NostrEvent, recipientHex: string): NostrEvent {
+  const throwaway = generateSecretKey();
+  return finalizeEvent({
+    kind: 1059,
+    content: nip44.encrypt(JSON.stringify(seal), nip44.getConversationKey(throwaway, recipientHex)),
+    created_at: nowSeconds(),
+    tags: [["p", recipientHex]],
+  }, throwaway);
+}
+
 /**
  * `body` from the signer to `to`, NIP-17 wrapped: the recipient's wrap, and the
  * sender's own copy. `tags` ride on the rumor after its `p` tag, encrypted.
@@ -70,15 +91,15 @@ export async function wrapDm(
   const me = await signer.getPublicKey();
   const rumor = {
     kind: 14, content: body, tags: [["p", to], ...tags],
-    created_at: Math.floor(Date.now() / 1000), pubkey: me, id: "",
+    created_at: nowSeconds(), pubkey: me, id: "",
   };
   rumor.id = getEventHash(rumor);
   const seal = async (who: string) => signer.signEvent({
     kind: 13, tags: [],
-    created_at: Math.floor(Date.now() / 1000) - Math.floor(Math.random() * TWO_DAYS_S),
+    created_at: nowSeconds(),
     content: await signer.nip44Encrypt(who, JSON.stringify(rumor)),
   });
-  return { toThem: createWrap(await seal(to), to), toMe: createWrap(await seal(me), me) };
+  return { toThem: giftWrap(await seal(to), to), toMe: giftWrap(await seal(me), me) };
 }
 
 async function inboxRelays(pubkeyHex: string): Promise<string[]> {
