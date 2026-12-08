@@ -2,6 +2,12 @@
 
 Changes not yet released live in `changelog.d/`, one file per change — see the README there for why, and `scripts/changelog.py` for what folds them in at release time.
 
+## [4.12.2] — 2026-12-08
+
+### Fixed
+
+- `sendDm` (and so every Secure Courier reply from the browser) stamps its gift wrap and seal with the real time instead of blurring them up to two days into the past. nostr-tools' `createWrap` did the blurring, and a relay that drops or never serves an old-looking event, such as memlay behind relay.snort.social (it acknowledged wraps backdated 45 hours or more and never served them), turned a patron's reply into `courier_not_found`. Encryption, the throwaway wrap key and the sealed sender are unchanged. Readers still look three days back, so other clients' blurred wraps are still found.
+
 ## [4.12.1] — 2026-12-06
 
 ### Changed
