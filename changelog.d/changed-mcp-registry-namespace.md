@@ -1,0 +1,1 @@
+- MCP Registry examples use the `com.tollbooth-dpyc/*` namespace.

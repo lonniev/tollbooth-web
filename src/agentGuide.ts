@@ -43,7 +43,7 @@ export interface AgentGuideOptions {
   toolPrefix: string;
   /** The source repository. */
   source: string;
-  /** The MCP Registry name, e.g. "io.github.lonniev/goodearth-mcp". */
+  /** The MCP Registry name, e.g. "com.tollbooth-dpyc/goodearth-mcp". */
   registryName?: string;
   /** Path to the service's own markdown sections, relative to the Vite root. */
   body: string;
