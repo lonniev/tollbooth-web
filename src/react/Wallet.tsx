@@ -9,7 +9,7 @@
  * sends them to buy credits they already own.
  */
 
-import { useCallback, useEffect, useState, type ReactNode } from "react";
+import { useCallback, useEffect, useId, useState, type ReactNode } from "react";
 import { formatDate, formatDateTime } from "../timezone.ts";
 import {
   checkBalance,
@@ -38,36 +38,95 @@ export type DecorateTile = (sats: number) => TileDecoration | undefined;
 /** A name and mark for one active credit tranche, e.g. "French roast" and 🔥. */
 export type DecorateTranche = (tr: CreditTranche) => TileDecoration | undefined;
 
+/** On the card: a date and a clock, no seconds. The title keeps the seconds. */
+const EXPIRY_SHOWN: Intl.DateTimeFormatOptions = { dateStyle: "medium", timeStyle: "short" };
+const EXPIRY_EXACT: Intl.DateTimeFormatOptions = { dateStyle: "medium", timeStyle: "medium" };
+
+function BalanceStat({ label, value }: { label: string; value: string }) {
+  return (
+    <div className="tb-wallet-stat">
+      <dd className="tb-wallet-stat-value">{value}</dd>
+      <dt className="tb-wallet-stat-label">{label}</dt>
+    </div>
+  );
+}
+
+/**
+ * The balance, the same card on every site. The amount leads. Refresh sits
+ * with the title, so it is not left alone under an empty stretch of card.
+ * Deposited, consumed, expired and the active tranches are a grid that wraps
+ * when the card is narrow — a phone, or the top-up modal. Next expiry is a
+ * date and a clock; the seconds are on the time, for a hover.
+ */
 function Balance({ bal, error, refresh }: { bal: CheckBalanceResult | null; error: string | null; refresh: () => Promise<void> }) {
   const [, zone] = useTimezone();
   const t = useT();
+  const titleId = useId();
+  const [busy, setBusy] = useState(false);
   const pending = bal?.pending_invoices ?? 0;
   const expiring = bal?.expiring_within_24h_sats ?? 0;
+  const expiry = bal?.next_expiration_iso;
+  const notes = Boolean(error || bal?.vault_unavailable || pending > 0 || expiring > 0);
+
+  async function onRefresh() {
+    if (busy) return;
+    setBusy(true);
+    try {
+      await refresh();
+    } finally {
+      setBusy(false);
+    }
+  }
+
   return (
-    <section className="tb-wallet-section tb-wallet-balance">
-      <h2 className="tb-wallet-title">{t("wallet.balance")}</h2>
-      <div>
-        <span className="tb-wallet-figure">{formatSats(error ? null : bal?.balance_api_sats)}</span>{" "}
-        <span className="tb-wallet-note">sats</span>
+    <section className="tb-wallet-section tb-wallet-balance" aria-labelledby={titleId}>
+      <div className="tb-wallet-balance-head">
+        <h2 id={titleId} className="tb-wallet-title">{t("wallet.balance")}</h2>
+        <button
+          type="button"
+          onClick={() => void onRefresh()}
+          disabled={busy}
+          aria-busy={busy}
+          className="tb-wallet-action tb-wallet-refresh"
+        >
+          {t("wallet.refresh")}
+        </button>
       </div>
+      <p className="tb-wallet-hero">
+        <span className="tb-wallet-figure">{formatSats(error ? null : bal?.balance_api_sats)}</span>
+        <span className="tb-wallet-unit">sats</span>
+      </p>
       {bal && !error && (
-        <div className="tb-wallet-stats">
-          <span>{t("wallet.deposited", { n: formatSats(bal.total_deposited_api_sats) })}</span>
-          <span>{t("wallet.consumed", { n: formatSats(bal.total_consumed_api_sats) })}</span>
-          {!!bal.total_expired_api_sats && <span>{t("wallet.expired", { n: formatSats(bal.total_expired_api_sats) })}</span>}
-          <span>{t("wallet.activeTranches", { count: bal.active_tranches ?? 0 })}</span>
+        <dl className="tb-wallet-stats">
+          <BalanceStat label={t("wallet.deposited")} value={formatSats(bal.total_deposited_api_sats)} />
+          <BalanceStat label={t("wallet.consumed")} value={formatSats(bal.total_consumed_api_sats)} />
+          {!!bal.total_expired_api_sats && (
+            <BalanceStat label={t("wallet.expired")} value={formatSats(bal.total_expired_api_sats)} />
+          )}
+          <BalanceStat
+            label={t("wallet.activeTranches", { count: bal.active_tranches ?? 0 })}
+            value={formatSats(bal.active_tranches ?? 0)}
+          />
+        </dl>
+      )}
+      {notes && (
+        <div className="tb-wallet-notes">
+          {error && <p className="tb-wallet-error">{t("wallet.balanceError", { error })}</p>}
+          {bal?.vault_unavailable && (
+            <p className="tb-wallet-note">{bal.warning ?? t("wallet.ledgerStale")}</p>
+          )}
+          {pending > 0 && <p className="tb-wallet-note">{t("wallet.pendingInvoices", { count: pending })}</p>}
+          {expiring > 0 && <p className="tb-wallet-note">{t("wallet.expiringSoon", { n: formatSats(expiring) })}</p>}
         </div>
       )}
-      {error && <p className="tb-wallet-error">{t("wallet.balanceError", { error })}</p>}
-      {bal?.vault_unavailable && (
-        <p className="tb-wallet-note">{bal.warning ?? t("wallet.ledgerStale")}</p>
+      {expiry && (
+        <p className="tb-wallet-expiry">
+          <span>{t("wallet.nextExpiry")}</span>
+          <time dateTime={expiry} title={formatDateTime(expiry, zone, EXPIRY_EXACT)}>
+            {formatDateTime(expiry, zone, EXPIRY_SHOWN)}
+          </time>
+        </p>
       )}
-      {pending > 0 && <p className="tb-wallet-note">{t("wallet.pendingInvoices", { count: pending })}</p>}
-      {expiring > 0 && <p className="tb-wallet-note">{t("wallet.expiringSoon", { n: formatSats(expiring) })}</p>}
-      {bal?.next_expiration_iso && <p className="tb-wallet-note">{t("wallet.nextExpiry", { when: formatDateTime(bal.next_expiration_iso, zone) })}</p>}
-      <div className="tb-wallet-row">
-        <button type="button" onClick={() => void refresh()} className="tb-wallet-action">{t("wallet.refresh")}</button>
-      </div>
     </section>
   );
 }

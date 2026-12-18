@@ -67,17 +67,94 @@
 
 .tb-wallet-figure {
   font-family: var(--tb-wallet-figure-font);
-  font-size: 2.25rem;
-  line-height: 1.1;
-  color: var(--tb-wallet-figure);
+  font-size: 2.5rem;
+  font-weight: 600;
+  line-height: 1;
+  color: var(--tb-wallet-figure, var(--tb-accent, #2f6fde));
   font-variant-numeric: tabular-nums;
 }
-.tb-wallet-stats {
+
+/* Balance: the title and Refresh share one row. The facts wrap from four
+   across to two, then one, as the card narrows (a phone, or the top-up modal). */
+.tb-wallet-balance {
+  display: grid;
+  gap: calc(var(--tb-wallet-gap, 1rem) * 0.75);
+  align-content: start;
+}
+.tb-wallet-balance > * + * { margin-top: 0; }
+.tb-wallet-balance-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+.tb-wallet-balance-head .tb-wallet-title { margin: 0; min-width: 0; }
+.tb-wallet-hero {
   display: flex;
   flex-wrap: wrap;
-  gap: 0.25rem 1.25rem;
-  font-size: 0.875rem;
-  color: var(--tb-muted);
+  align-items: baseline;
+  gap: 0.35rem 0.45rem;
+  margin: 0;
+  min-width: 0;
+}
+.tb-wallet-unit {
+  font-size: 0.95rem;
+  font-weight: 600;
+  line-height: 1;
+  color: var(--tb-muted, #5b6573);
+}
+.tb-wallet-stats {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 7.5rem), 1fr));
+  gap: 0.5rem;
+  margin: 0;
+}
+.tb-wallet-stat {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.15rem;
+  min-width: 0;
+  margin: 0;
+  padding: 0.55rem 0.7rem 0.6rem;
+  border: 1px solid var(--tb-tile-line, var(--tb-line, #d7dce3));
+  border-radius: var(--tb-tile-radius, 0.625rem);
+  background: var(--tb-tile-bg, var(--tb-surface-2, #f3f5f8));
+  color: var(--tb-tile-ink, var(--tb-ink, #14181f));
+}
+.tb-wallet-stat-value {
+  margin: 0;
+  font-size: 1.125rem;
+  font-weight: 600;
+  line-height: 1.2;
+  font-variant-numeric: tabular-nums;
+  color: var(--tb-ink, #14181f);
+  white-space: nowrap;
+}
+.tb-wallet-stat-label {
+  margin: 0;
+  font-size: 0.75rem;
+  font-weight: 500;
+  line-height: 1.3;
+  color: var(--tb-muted, #5b6573);
+}
+.tb-wallet-notes { display: grid; gap: 0.35rem; }
+.tb-wallet-notes > * + * { margin-top: 0; }
+.tb-wallet-expiry {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.25rem 0.6rem;
+  margin: 0;
+  font-size: 0.8125rem;
+  line-height: 1.4;
+  color: var(--tb-muted, #5b6573);
+}
+.tb-wallet-expiry time {
+  color: var(--tb-ink, #14181f);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
 }
 .tb-wallet-note { margin: 0; font-size: 0.875rem; line-height: 1.45; color: var(--tb-muted); }
 .tb-wallet-ok { color: var(--tb-ok, var(--tb-accent)); }
@@ -101,6 +178,24 @@
 }
 .tb-wallet-action:disabled { opacity: 0.45; cursor: default; }
 .tb-wallet-action:hover:not(:disabled) { background: var(--tb-surface-2); }
+/* Refresh lives in the balance title row: a small outlined chip, not a button left in empty card. */
+.tb-wallet-refresh {
+  flex: none;
+  min-height: 2.25rem;
+  padding: 0.25rem 0.75rem;
+  color: var(--tb-muted, #5b6573);
+  background: transparent;
+}
+.tb-wallet-refresh:hover:not(:disabled),
+.tb-wallet-refresh:focus-visible {
+  border-color: var(--tb-wallet-line, var(--tb-line, #d7dce3));
+  color: var(--tb-ink, #14181f);
+  background: var(--tb-tile-bg, var(--tb-surface-2, #f3f5f8));
+}
+.tb-wallet-refresh:focus-visible {
+  outline: 2px solid var(--tb-accent, #2f6fde);
+  outline-offset: 2px;
+}
 .tb-wallet-primary { border-color: var(--tb-accent); background: var(--tb-accent); color: var(--tb-on-accent); }
 .tb-wallet-primary:hover:not(:disabled) { background: var(--tb-accent); filter: brightness(1.08); }
 .tb-wallet-input {
