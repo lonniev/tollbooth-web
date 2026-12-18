@@ -13,7 +13,7 @@ const OPTS: AgentGuideOptions = {
   mcpUrl: "https://goodearth-mcp.fastmcp.app/mcp",
   toolPrefix: "goodearth",
   source: "https://github.com/lonniev/goodearth-mcp",
-  registryName: "io.github.lonniev/goodearth-mcp",
+  registryName: "com.tollbooth-dpyc/goodearth-mcp",
   body: "agent-guide.md",
 };
 const BODY = "## What it answers\n\nFrost dates for your own ground.\n";
@@ -39,7 +39,7 @@ test("the tool names carry the service's prefix", () => {
   }
   assert.ok(!/`request_npub_proof/.test(g));
   assert.ok(g.includes("claude mcp add --transport http goodearth https://goodearth-mcp.fastmcp.app/mcp"));
-  assert.ok(g.includes("io.github.lonniev/goodearth-mcp"));
+  assert.ok(g.includes("com.tollbooth-dpyc/goodearth-mcp"));
   assert.ok(g.includes("- Web app: https://goodearth.tollbooth-dpyc.com\n"));
 });
 
