@@ -2,6 +2,12 @@
 
 Changes not yet released live in `changelog.d/`, one file per change — see the README there for why, and `scripts/changelog.py` for what folds them in at release time.
 
+## [4.14.0] — 2026-12-19
+
+### Added
+
+- The wallet marks each accounting kind with the same emoji on the Balance card, the Lightning invoice and the Statement: available balance, deposited, consumed, expired, active tranches, next expiry, an open invoice, and a settled top-up. The marks are decorative, so the labels stay as they were.
+
 ## [4.13.0] — 2026-12-19
 
 ### Added
