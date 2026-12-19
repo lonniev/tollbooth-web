@@ -132,6 +132,14 @@ export { DmOpenError, openDm, type OpenedDm } from "./courier/unwrap.ts";
 export * from "./avatar.ts";
 export { isTransportFailure } from "./networkError.ts";
 export * from "./wallet.ts";
+export {
+  currentBalance,
+  loadBalance,
+  onBalanceChange,
+  resetBalance,
+  type BalanceState,
+  type LoadBalanceOptions,
+} from "./balance.ts";
 export * from "./lightningWallets.ts";
 export * from "./table.ts";
 export * from "./theme.ts";

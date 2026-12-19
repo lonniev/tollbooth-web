@@ -25,8 +25,34 @@ export function getStoredNpub(): string {
   return readStored(NPUB);
 }
 
+const identityListeners = new Set<() => void>();
+
+/**
+ * Hear a change of who this page acts as: a new npub stored, or a sign-out.
+ * The balance store uses this so a previous patron's figure never lingers.
+ * Returns an unsubscribe function.
+ */
+export function onIdentityChange(fn: () => void): () => void {
+  identityListeners.add(fn);
+  return () => {
+    identityListeners.delete(fn);
+  };
+}
+
+function emitIdentityChange(): void {
+  for (const fn of identityListeners) {
+    try {
+      fn();
+    } catch {
+      /* a listener error must not stop a sign-in or a sign-out */
+    }
+  }
+}
+
 export function setStoredNpub(npub: string): void {
+  const before = getStoredNpub();
   writeStored(NPUB, npub);
+  if (before !== npub) emitIdentityChange();
 }
 
 export function getLastTypedNpub(): string {
@@ -133,4 +159,5 @@ export function logOut(): void {
   removeStored(NPUB);
   clearSessionNsec();
   void forgetHolder();
+  emitIdentityChange();
 }

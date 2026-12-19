@@ -1,6 +1,8 @@
 /**
  * The patron's coupons: redeem an operator's code once, see what is held, and
  * take one off the list. Part of `Wallet`, and laid out by `wallet.css`.
+ * Redeeming records a discount on later paid calls; it does not credit sats,
+ * so the shared balance is left as it is.
  */
 
 import { useCallback, useEffect, useState } from "react";

@@ -120,6 +120,7 @@ export {
   type UsageSummaryProps,
 } from "./UsageSummary.tsx";
 export { useSession, type Session } from "./useSession.ts";
+export { useBalance, type BalanceHandle, type UseBalanceOptions } from "./useBalance.ts";
 export { useDebugLog } from "./useDebugLog.ts";
 export { useTheme } from "./useTheme.ts";
 export { useT, type Translate } from "./useT.ts";
