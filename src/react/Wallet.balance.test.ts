@@ -26,6 +26,7 @@ describe("the balance card", () => {
     const figure = html.match(/class="tb-wallet-figure">([^<]*)</);
     assert.equal(figure?.[1], "—");
     assert.match(html, /tb-wallet-unit[^>]*>sats/);
+    assert.match(html, /class="tb-wallet-kind" data-kind="balance" aria-hidden="true"/);
     assert.equal(html.includes("tb-wallet-stats"), false);
   });
 });

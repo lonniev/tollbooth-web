@@ -168,7 +168,9 @@ site, so it has no layout props. `Wallet` is Balance, Top up, Tranches, Coupons
 and Statement, always in that order. `WalletFunds` and `WalletStatement` are the
 same wallet in two pieces, for a page that puts the statement lower down.
 `BalanceAndTopUp` is the one short form, for a Profile or a modal. A site says
-where it goes.
+where it goes. Each accounting kind carries a decorative mark — available,
+deposited, consumed, expired, tranches, expiry, invoice, paid — so the figures
+scan the same way on every site.
 
 An amount tile only fills the amount; the invoice is made by the explicit
 "Create invoice". An open invoice shows its QR code, Open in wallet, Copy invoice

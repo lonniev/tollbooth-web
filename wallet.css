@@ -52,7 +52,14 @@
   box-shadow: var(--tb-wallet-shadow);
 }
 .tb-wallet-title { font-size: 1.125rem; margin-bottom: 0.625rem; }
-.tb-wallet-subtitle { font-size: 1rem; margin: 1rem 0 0.25rem; }
+.tb-wallet-subtitle {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+  font-size: 1rem;
+  margin: 1rem 0 0.25rem;
+}
+.tb-wallet-subtitle .tb-wallet-kind { font-size: 1rem; }
 
 .tb-wallet-section {
   min-width: 0;
@@ -97,6 +104,32 @@
   margin: 0;
   min-width: 0;
 }
+.tb-wallet-kind {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  line-height: 1;
+  font-style: normal;
+  font-weight: 400;
+  font-variant-emoji: emoji;
+}
+.tb-wallet-hero .tb-wallet-kind {
+  align-self: center;
+  font-size: 1.55rem;
+}
+.tb-wallet-amount {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  font-variant-numeric: tabular-nums;
+}
+.tb-wallet-note .tb-wallet-kind,
+.tb-wallet-ok .tb-wallet-kind,
+.tb-wallet-invoice-amount .tb-wallet-kind {
+  margin-inline-end: 0.35rem;
+  font-size: 1rem;
+}
 .tb-wallet-unit {
   font-size: 0.95rem;
   font-weight: 600;
@@ -132,24 +165,34 @@
   white-space: nowrap;
 }
 .tb-wallet-stat-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
   margin: 0;
   font-size: 0.75rem;
   font-weight: 500;
   line-height: 1.3;
   color: var(--tb-muted, #5b6573);
 }
+.tb-wallet-stat-label .tb-wallet-kind { font-size: 0.85rem; }
 .tb-wallet-notes { display: grid; gap: 0.35rem; }
 .tb-wallet-notes > * + * { margin-top: 0; }
 .tb-wallet-expiry {
   display: flex;
   flex-wrap: wrap;
-  align-items: baseline;
+  align-items: center;
   gap: 0.25rem 0.6rem;
   margin: 0;
   font-size: 0.8125rem;
   line-height: 1.4;
   color: var(--tb-muted, #5b6573);
 }
+.tb-wallet-expiry-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+}
+.tb-wallet-expiry .tb-wallet-kind { font-size: 0.95rem; }
 .tb-wallet-expiry time {
   color: var(--tb-ink, #14181f);
   font-weight: 600;
