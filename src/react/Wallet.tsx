@@ -9,10 +9,9 @@
  * sends them to buy credits they already own.
  */
 
-import { useCallback, useEffect, useId, useState, type ReactNode } from "react";
+import { useId, useState, type ReactNode } from "react";
 import { formatDate, formatDateTime } from "../timezone.ts";
 import {
-  checkBalance,
   getAccountStatement,
   type AccountStatementResult,
   type CheckBalanceResult,
@@ -22,6 +21,7 @@ import CouponsPanel from "./CouponsPanel.tsx";
 import Tranches from "./Tranches.tsx";
 import { TB_TARGETS } from "../tour/tours.ts";
 import { formatSats } from "../wallet.ts";
+import { useBalance } from "./useBalance.ts";
 import { useT } from "./useT.ts";
 import { useTimezone } from "./useTimezone.ts";
 import TopUp from "./TopUp.tsx";
@@ -205,30 +205,9 @@ function Statement() {
   );
 }
 
-function useBalance() {
-  const [bal, setBal] = useState<CheckBalanceResult | null>(null);
-  const [error, setError] = useState<string | null>(null);
-  const refresh = useCallback(async () => {
-    try {
-      const r = await checkBalance();
-      if (r.error) setError(r.error);
-      else {
-        setBal(r);
-        setError(null);
-      }
-    } catch (e) {
-      setError((e as Error).message);
-    }
-  }, []);
-  useEffect(() => {
-    void refresh();
-  }, [refresh]);
-  return { bal, error, refresh };
-}
-
 /** Balance and top-up: the one short form, for a Profile or a modal. */
 export function BalanceAndTopUp({ decorateTile }: { decorateTile?: DecorateTile }) {
-  const { bal, error, refresh } = useBalance();
+  const { bal, error, refresh } = useBalance({ fresh: true });
   return (
     <div className="tb-wallet">
       <Balance bal={bal} error={error} refresh={refresh} />
@@ -238,7 +217,7 @@ export function BalanceAndTopUp({ decorateTile }: { decorateTile?: DecorateTile 
 }
 
 function Funds({ decorateTile, decorateTranche }: { decorateTile?: DecorateTile; decorateTranche?: DecorateTranche }) {
-  const { bal, error, refresh } = useBalance();
+  const { bal, error, refresh } = useBalance({ fresh: true });
   const t = useT();
   return (
     <>

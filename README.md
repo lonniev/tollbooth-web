@@ -16,7 +16,7 @@ features. It is the peer of the `tollbooth-dpyc` Python wheel.
   `OperatorFundingStatus`, `BuildInfoPanel`, `TimezonePicker`, `TableFilter`,
   `SortHeader` / `PageControls` / `TableShell`, `ThemeToggle`, `ErrorBoundary`,
   `AvatarPicker`, `DebugPanel`, `QuoteScroller`, `Term`, `useSession`,
-  `useTheme`, `useTimezone`, `useDebugLog`
+  `useBalance`, `useTheme`, `useTimezone`, `useDebugLog`
 - **Time zone** — the patron's display zone and the conversions every clock
   needs (render, datetime-local, day-filter bounds), DST-correct
 - **Mechanics, not looks** — the newer components take `classNames` per part
@@ -189,6 +189,21 @@ tranches. `wallet.css` brings `price-sheet.css` with it.
   decorateTile={(sats) => ({ name: sats >= 5_000 ? "Harvest" : "Seed", mark: <Sprout size={20} /> })}
   decorateTranche={(tr) => ({ name: tr.amount_sats >= 5_000 ? "Harvest" : "Seed", mark: <Sprout size={20} /> })}
 />
+```
+
+A nav chip reads the same figure Wallet does. `useBalance()` re-renders when
+Wallet loads, Refresh is pressed, or a top-up settles — no route change.
+Unknown is `null`, never 0. Sign-out and a change of npub clear it. Without
+React, `loadBalance`, `currentBalance` and `onBalanceChange` are the same
+store. Redeeming a coupon records a discount and does not change the balance.
+
+```tsx
+import { useBalance } from "@tollbooth-dpyc/web/react";
+
+function BalanceChip() {
+  const { sats } = useBalance();
+  return <span>{sats === null ? "—" : `${sats.toLocaleString()} sats`}</span>;
+}
 ```
 
 ### Time zone

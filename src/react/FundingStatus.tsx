@@ -31,11 +31,11 @@ import {
   type StatusLevel,
   type StatusRow,
 } from "../funding.ts";
+import { loadBalance } from "../balance.ts";
 import { currentClaim } from "../identity.ts";
 import { canSignFor } from "../signedIn.ts";
 import {
   checkAuthorityBalance,
-  checkBalance,
   checkProofStatus,
   getOperatorOnboardingStatus,
   serviceStatus,
@@ -223,7 +223,7 @@ export function PatronFundingStatus({
     const [site, proof, bal] = await Promise.all([
       siteRows ? siteRows(checkedAt) : Promise.resolve([]),
       proofKind(),
-      checkBalance().catch(failedBalance),
+      loadBalance({ force: true }).catch(failedBalance),
     ]);
     return [...site, composeProofRow(proof, checkedAt), composeCreditsRow(bal, checkedAt, thresholds)];
   };
