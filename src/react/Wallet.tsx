@@ -17,10 +17,12 @@ import {
   type CheckBalanceResult,
   type CreditTranche,
 } from "../standardTools.ts";
-import CouponsPanel from "./CouponsPanel.tsx";
-import Tranches from "./Tranches.tsx";
 import { TB_TARGETS } from "../tour/tours.ts";
 import { formatSats } from "../wallet.ts";
+import AccountingMark from "./AccountingMark.tsx";
+import { statementPurchaseKind } from "./accountingKind.ts";
+import CouponsPanel from "./CouponsPanel.tsx";
+import Tranches from "./Tranches.tsx";
 import { useBalance } from "./useBalance.ts";
 import { useT } from "./useT.ts";
 import { useTimezone } from "./useTimezone.ts";
@@ -42,11 +44,14 @@ export type DecorateTranche = (tr: CreditTranche) => TileDecoration | undefined;
 const EXPIRY_SHOWN: Intl.DateTimeFormatOptions = { dateStyle: "medium", timeStyle: "short" };
 const EXPIRY_EXACT: Intl.DateTimeFormatOptions = { dateStyle: "medium", timeStyle: "medium" };
 
-function BalanceStat({ label, value }: { label: string; value: string }) {
+function BalanceStat({ kind, label, value }: { kind: "deposited" | "consumed" | "expired" | "tranches"; label: string; value: string }) {
   return (
     <div className="tb-wallet-stat">
       <dd className="tb-wallet-stat-value">{value}</dd>
-      <dt className="tb-wallet-stat-label">{label}</dt>
+      <dt className="tb-wallet-stat-label">
+        <AccountingMark kind={kind} />
+        {label}
+      </dt>
     </div>
   );
 }
@@ -93,17 +98,19 @@ function Balance({ bal, error, refresh }: { bal: CheckBalanceResult | null; erro
         </button>
       </div>
       <p className="tb-wallet-hero">
+        <AccountingMark kind="balance" />
         <span className="tb-wallet-figure">{formatSats(error ? null : bal?.balance_api_sats)}</span>
         <span className="tb-wallet-unit">sats</span>
       </p>
       {bal && !error && (
         <dl className="tb-wallet-stats">
-          <BalanceStat label={t("wallet.deposited")} value={formatSats(bal.total_deposited_api_sats)} />
-          <BalanceStat label={t("wallet.consumed")} value={formatSats(bal.total_consumed_api_sats)} />
+          <BalanceStat kind="deposited" label={t("wallet.deposited")} value={formatSats(bal.total_deposited_api_sats)} />
+          <BalanceStat kind="consumed" label={t("wallet.consumed")} value={formatSats(bal.total_consumed_api_sats)} />
           {!!bal.total_expired_api_sats && (
-            <BalanceStat label={t("wallet.expired")} value={formatSats(bal.total_expired_api_sats)} />
+            <BalanceStat kind="expired" label={t("wallet.expired")} value={formatSats(bal.total_expired_api_sats)} />
           )}
           <BalanceStat
+            kind="tranches"
             label={t("wallet.activeTranches", { count: bal.active_tranches ?? 0 })}
             value={formatSats(bal.active_tranches ?? 0)}
           />
@@ -115,13 +122,26 @@ function Balance({ bal, error, refresh }: { bal: CheckBalanceResult | null; erro
           {bal?.vault_unavailable && (
             <p className="tb-wallet-note">{bal.warning ?? t("wallet.ledgerStale")}</p>
           )}
-          {pending > 0 && <p className="tb-wallet-note">{t("wallet.pendingInvoices", { count: pending })}</p>}
-          {expiring > 0 && <p className="tb-wallet-note">{t("wallet.expiringSoon", { n: formatSats(expiring) })}</p>}
+          {pending > 0 && (
+            <p className="tb-wallet-note">
+              <AccountingMark kind="invoice" />
+              {t("wallet.pendingInvoices", { count: pending })}
+            </p>
+          )}
+          {expiring > 0 && (
+            <p className="tb-wallet-note">
+              <AccountingMark kind="nextExpiry" />
+              {t("wallet.expiringSoon", { n: formatSats(expiring) })}
+            </p>
+          )}
         </div>
       )}
       {expiry && (
         <p className="tb-wallet-expiry">
-          <span>{t("wallet.nextExpiry")}</span>
+          <span className="tb-wallet-expiry-label">
+            <AccountingMark kind="nextExpiry" />
+            {t("wallet.nextExpiry")}
+          </span>
           <time dateTime={expiry} title={formatDateTime(expiry, zone, EXPIRY_EXACT)}>
             {formatDateTime(expiry, zone, EXPIRY_SHOWN)}
           </time>
@@ -168,7 +188,10 @@ function Statement() {
       {error && <p className="tb-wallet-error">{error}</p>}
       {stmt && (
         <>
-          <h3 className="tb-wallet-subtitle">{t("wallet.purchases")}</h3>
+          <h3 className="tb-wallet-subtitle">
+            <AccountingMark kind="deposited" />
+            {t("wallet.purchases")}
+          </h3>
           {purchases.length === 0 ? (
             <p className="tb-wallet-note">{t("wallet.noPurchases")}</p>
           ) : (
@@ -176,7 +199,10 @@ function Statement() {
               {purchases.map((p) => (
                 <li key={p.invoice_id} className="tb-wallet-line">
                   <span>{p.created_at ? formatDate(p.created_at, zone) : "—"}</span>
-                  <span>{t("wallet.sats", { n: formatSats(p.amount_sats) })}</span>
+                  <span className="tb-wallet-amount">
+                    <AccountingMark kind={statementPurchaseKind(p.status, p.api_sats_credited)} />
+                    {t("wallet.sats", { n: formatSats(p.amount_sats) })}
+                  </span>
                   <span>
                     {p.api_sats_credited
                       ? t("wallet.purchaseCredited", { status: p.status, n: formatSats(p.api_sats_credited) })
@@ -186,7 +212,10 @@ function Statement() {
               ))}
             </ul>
           )}
-          <h3 className="tb-wallet-subtitle">{t("wallet.usage")}</h3>
+          <h3 className="tb-wallet-subtitle">
+            <AccountingMark kind="consumed" />
+            {t("wallet.usage")}
+          </h3>
           {usage.length === 0 ? (
             <p className="tb-wallet-note">{t("wallet.noPaidCalls")}</p>
           ) : (
@@ -194,7 +223,10 @@ function Statement() {
               {usage.map((u) => (
                 <li key={u.tool} className="tb-wallet-line">
                   <span>{u.tool}</span>
-                  <span>{t("wallet.usageLine", { count: u.calls, n: formatSats(u.calls), sats: formatSats(u.api_sats) })}</span>
+                  <span className="tb-wallet-amount">
+                    <AccountingMark kind="consumed" />
+                    {t("wallet.usageLine", { count: u.calls, n: formatSats(u.calls), sats: formatSats(u.api_sats) })}
+                  </span>
                 </li>
               ))}
             </ul>

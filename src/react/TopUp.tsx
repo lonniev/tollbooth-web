@@ -8,6 +8,7 @@
 import { useReducer, useState } from "react";
 import { TB_TARGETS } from "../tour/tours.ts";
 import { TOP_UP_AMOUNTS, amountReducer, awaitingWords, formatSats, parseSats, payLink, presetChosen } from "../wallet.ts";
+import AccountingMark from "./AccountingMark.tsx";
 import CashWallets from "./CashWallets.tsx";
 import InvoiceQr from "./InvoiceQr.tsx";
 import { useT } from "./useT.ts";
@@ -127,7 +128,10 @@ export default function TopUp({ onSettled, decorateTile, forNpub }: TopUpProps) 
 
       {state.phase === "awaiting" && (
         <div className="tb-wallet-invoice">
-          <p className="tb-wallet-note">{t("topUp.invoiceFor", { n: formatSats(state.invoice.sats) })}</p>
+          <p className="tb-wallet-note tb-wallet-invoice-amount">
+            <AccountingMark kind="invoice" />
+            {t("topUp.invoiceFor", { n: formatSats(state.invoice.sats) })}
+          </p>
           <InvoiceQr bolt11={state.invoice.bolt11} className="tb-wallet-qr" />
           <div className="tb-wallet-row">
             {state.invoice.bolt11 && (
@@ -162,7 +166,10 @@ export default function TopUp({ onSettled, decorateTile, forNpub }: TopUpProps) 
 
       {state.phase === "settled" && (
         <>
-          <p className="tb-wallet-note tb-wallet-ok" aria-live="polite">{t("topUp.paid", { n: formatSats(state.credited) })}</p>
+          <p className="tb-wallet-note tb-wallet-ok" aria-live="polite">
+            <AccountingMark kind="paid" />
+            {t("topUp.paid", { n: formatSats(state.credited) })}
+          </p>
           <div className="tb-wallet-row">
             <button type="button" onClick={again} className="tb-wallet-action">{t("topUp.done")}</button>
           </div>
