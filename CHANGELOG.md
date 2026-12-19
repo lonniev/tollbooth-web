@@ -2,6 +2,19 @@
 
 Changes not yet released live in `changelog.d/`, one file per change — see the README there for why, and `scripts/changelog.py` for what folds them in at release time.
 
+## [4.13.0] — 2026-12-19
+
+### Added
+
+- A nav chip can stay in step with the wallet. `useBalance`, and without React `loadBalance`, `currentBalance` and `onBalanceChange`, share one reading of the signed-in patron's balance, so a Refresh or a settled top-up on the wallet updates the chip without a route change. Sign-out and a change of npub clear the figure. Redeeming a coupon records a discount and does not change the balance.
+
+### Changed
+
+- The wallet Balance card leads with the amount in tabular figures, puts Refresh in the title row, and shows deposited, consumed, expired and active tranches as a grid that wraps on a narrow card. Next expiry is a date and a time without seconds; the full timestamp, seconds included, is on the time for a hover.
+- Those labels no longer carry the number or the timestamp inside the string. `wallet.deposited`, `wallet.consumed`, `wallet.expired` and `wallet.activeTranches` are the words beside the figure, and `wallet.nextExpiry` is the words beside the time. A site that overrode the old sentences should override these labels.
+
+- MCP Registry examples use the `com.tollbooth-dpyc/*` namespace.
+
 ## [4.12.2] — 2026-12-08
 
 ### Fixed
