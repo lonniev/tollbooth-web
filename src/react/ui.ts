@@ -5,7 +5,7 @@ export const card =
 export const input =
   "w-full rounded-lg px-3 py-2.5 text-sm bg-[var(--tb-surface)] text-[var(--tb-ink)] border border-[var(--tb-line)] focus:outline-none focus:border-[var(--tb-accent)] font-mono";
 export const primary =
-  "w-full rounded-full bg-[var(--tb-accent)] text-[var(--tb-on-accent)] text-sm font-medium py-2.5 disabled:opacity-40 transition-opacity";
+  "inline-flex w-full items-center justify-center rounded-full border border-transparent bg-[var(--tb-accent)] text-[var(--tb-on-accent)] text-sm font-medium py-2.5 no-underline whitespace-nowrap disabled:opacity-40 transition-opacity";
 export const ghost =
   "w-full rounded-full text-sm py-2 border border-[var(--tb-line)] text-[var(--tb-muted)] hover:bg-[var(--tb-surface-2)] disabled:opacity-40 transition-colors";
 export const iconButton =
