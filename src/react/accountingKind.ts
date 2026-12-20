@@ -6,8 +6,8 @@
 
 export const ACCOUNTING_KIND = {
   balance: "⚡",
-  deposited: "📥",
-  consumed: "📤",
+  deposited: "💰",
+  consumed: "💸",
   expired: "⌛",
   tranches: "🎟️",
   nextExpiry: "⏰",

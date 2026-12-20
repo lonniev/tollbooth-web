@@ -7,8 +7,8 @@ describe("the wallet's accounting-kind marks", () => {
   it("gives each kind one emoji, shared by Balance, invoice and statement", () => {
     assert.deepEqual(ACCOUNTING_KIND, {
       balance: "⚡",
-      deposited: "📥",
-      consumed: "📤",
+      deposited: "💰",
+      consumed: "💸",
       expired: "⌛",
       tranches: "🎟️",
       nextExpiry: "⏰",
