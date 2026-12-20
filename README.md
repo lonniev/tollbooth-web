@@ -388,8 +388,8 @@ aside until the gate is back at the start, and the step strip is one row of
 glyphs (the steps under way name themselves from a tablet up).
 
 When `request_npub_proof` returns a `courier_url`, the awaiting panel also
-offers a primary "🔐 Answer in browser" button (`signin.courier.open`;
-`classNames.courierLink` restyles it): a new tab (`rel="noopener noreferrer"`)
+offers a primary "🔐 Use Browser" button (`signin.courier.open`; Verify reads
+"Done. Verify"; `classNames.courierLink` restyles it): a new tab (`rel="noopener noreferrer"`)
 on the Courier page, so a patron can answer without a Nostr client. Only an
 https URL on `https://courier.tollbooth-dpyc.com`, or a `courierOrigin` passed
 to `configureTollbooth`, is rendered, and only when its fragment is a v1

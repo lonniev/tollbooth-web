@@ -86,7 +86,7 @@ export interface NpubGateProps {
 // from a tablet up, name themselves; the rest recede to a glyph whose name only
 // a screen reader hears.
 const STEPS_LOOK: SignInStepsClassNames = {
-  root: "mt-3 flex flex-wrap justify-center gap-x-1.5 sm:gap-x-2.5 gap-y-1",
+  root: "mt-3 flex list-none flex-wrap justify-center gap-x-1.5 p-0 sm:gap-x-2.5 gap-y-1",
   step: "relative flex flex-col items-center text-center transition-colors",
   done: "text-[var(--tb-muted)] opacity-50",
   current: "text-[var(--tb-ink)]",
@@ -100,8 +100,8 @@ const STEPS_LOOK: SignInStepsClassNames = {
 const LINKS_LOOK: SignInLinksClassNames = {
   root: "mt-4 space-y-1.5",
   lead: `text-xs ${muted}`,
-  list: "grid grid-cols-2 gap-2",
-  link: `${card} flex items-center gap-2 px-2.5 py-2 hover:border-[var(--tb-accent)] transition-colors`,
+  list: "m-0 grid list-none grid-cols-2 gap-2 p-0",
+  link: `${card} flex items-center gap-2 px-2.5 py-2 text-[var(--tb-ink)] no-underline hover:border-[var(--tb-accent)] transition-colors`,
   logo: "h-8 w-8 shrink-0 rounded-[8px]",
   text: "min-w-0",
   name: "block text-sm font-medium",
@@ -264,7 +264,7 @@ export default function NpubGate({
   }
 
   return (
-    <div className={cx("mt-4 px-2", c.root)}>
+    <div className={cx("mt-4 mx-auto w-full max-w-2xl px-3 sm:px-4", c.root)}>
       <h1 className="text-xl font-semibold mb-1">{t("signin.heading", { appName })}</h1>
       {/* Once the message is out, the card is the page: the words about the place step aside. */}
       {stage === "begin" && welcome && <div className={cx("text-sm mb-2", c.welcome)}>{welcome}</div>}

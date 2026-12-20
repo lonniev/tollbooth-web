@@ -31,7 +31,7 @@ before(async () => {
 after(() => d.dispose());
 
 describe("the awaiting step", () => {
-  it("offers 🔐 Answer in browser as a button to the Courier page when a courier_url arrived", () => {
+  it("offers 🔐 Use Browser as a button to the Courier page when a courier_url arrived", () => {
     const html = draw({ ...base, courierUrl: COURIER, courierLinkClass: "site-courier" });
     const link = html.match(/<a [^>]*>.*?<\/a>/)?.[0] ?? "";
     assert.ok(link, "no link drawn");
@@ -40,8 +40,14 @@ describe("the awaiting step", () => {
     assert.match(link, /rel="noopener noreferrer"/);
     assert.match(link, /site-courier/);
     assert.match(link, /bg-\[var\(--tb-accent\)\]/, "the passkey button is the filled, primary one");
+    assert.match(link, /inline-flex/);
+    assert.match(link, /items-center/);
+    assert.match(link, /justify-center/);
+    assert.match(link, /no-underline/);
+    assert.match(link, /whitespace-nowrap/);
     assert.equal(text(link), `\u{1F510} ${en["signin.courier.open"]}`);
-    assert.equal(en["signin.courier.open"], "Answer in browser");
+    assert.equal(en["signin.courier.open"], "Use Browser");
+    assert.equal(en["signin.verify"], "Done. Verify");
   });
 
   it("hides the passkey button without a courier_url, and Verify becomes the primary", () => {
@@ -72,9 +78,21 @@ describe("the awaiting step", () => {
     assert.ok(text(draw({ ...base, busy: true })).includes(en["signin.checking"]));
   });
 
+  it("centres both proof actions and keeps them on one line", () => {
+    const html = draw({ ...base, courierUrl: COURIER });
+    const verify = html.match(/<button[^>]*data-tour="tb\.gate\.verify"[^>]*>/)?.[0] ?? "";
+    assert.match(verify, /inline-flex/);
+    assert.match(verify, /items-center/);
+    assert.match(verify, /justify-center/);
+    assert.match(verify, /whitespace-nowrap/);
+    assert.match(html, /@container/);
+    assert.match(html, /@min-\[32rem\]:grid-cols-2/);
+    assert.doesNotMatch(html, /sm:grid-cols-2/);
+  });
+
   it("says none of the old explanations", () => {
     const words = text(draw({ ...base, courierUrl: COURIER }));
-    for (const gone of ["You can also answer", "Approve it only if", "Open in browser", "Message sent", "Reply with any text"]) {
+    for (const gone of ["You can also answer", "Approve it only if", "Open in browser", "Answer in browser", "I've replied", "Message sent", "Reply with any text"]) {
       assert.ok(!words.includes(gone), `still says "${gone}"`);
     }
   });

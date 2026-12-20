@@ -27,8 +27,10 @@ export interface ProofStepProps {
 }
 
 // Verify beside the 🔐 button: outlined, so the Courier page reads as the lead.
+// Same flex centering and nowrap as `primary`, so a stretched grid cell keeps
+// both labels on one line and in the middle of the pill.
 const secondary =
-  "w-full rounded-full text-sm font-medium py-2.5 border border-[var(--tb-accent)] text-[var(--tb-ink)] hover:bg-[var(--tb-surface-2)] disabled:opacity-40 transition-colors";
+  "inline-flex w-full items-center justify-center rounded-full text-sm font-medium py-2.5 no-underline whitespace-nowrap border border-[var(--tb-accent)] text-[var(--tb-ink)] hover:bg-[var(--tb-surface-2)] disabled:opacity-40 transition-colors";
 
 export default function ProofStep({
   nonce,
@@ -67,27 +69,32 @@ export default function ProofStep({
           </div>
         </div>
       )}
-      <div className={courierUrl ? "grid gap-2 sm:grid-cols-2" : undefined}>
-        {courierUrl && (
-          <a
-            href={courierUrl}
-            target="_blank"
-            rel="noopener noreferrer"
-            className={cx(`block text-center ${primary}`, courierLinkClass)}
+      {/* Two columns only once this step is wide enough; a viewport `sm:`
+          breakpoint put them side by side inside a narrow card and wrapped
+          the longer label. */}
+      <div className="@container">
+        <div className={courierUrl ? "grid items-stretch gap-2 @min-[32rem]:grid-cols-2" : undefined}>
+          {courierUrl && (
+            <a
+              href={courierUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className={cx(primary, courierLinkClass)}
+            >
+              <span aria-hidden>{"\u{1F510} "}</span>
+              {t("signin.courier.open")}
+            </a>
+          )}
+          <button
+            type="button"
+            onClick={onVerify}
+            disabled={busy}
+            className={courierUrl ? secondary : primary}
+            data-tour="tb.gate.verify"
           >
-            <span aria-hidden>{"\u{1F510} "}</span>
-            {t("signin.courier.open")}
-          </a>
-        )}
-        <button
-          type="button"
-          onClick={onVerify}
-          disabled={busy}
-          className={courierUrl ? secondary : primary}
-          data-tour="tb.gate.verify"
-        >
-          {busy ? t("signin.checking") : t("signin.verify")}
-        </button>
+            {busy ? t("signin.checking") : t("signin.verify")}
+          </button>
+        </div>
       </div>
       <div className="flex flex-wrap items-center justify-center gap-1 text-xs">
         <button type="button" onClick={onResend} disabled={busy} className={smallButton}>

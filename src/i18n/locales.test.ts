@@ -55,6 +55,19 @@ for (const file of files) {
   });
 }
 
+test("the proof-step buttons stay short enough for one line", async () => {
+  const keys = ["signin.courier.open", "signin.verify"] as const;
+  for (const key of keys) {
+    assert.ok(en[key].length <= 16, `${key} in English is ${en[key].length} characters`);
+  }
+  for (const file of files) {
+    const words = ((await import(new URL(file, dir).href)) as { default: Record<string, string> }).default;
+    for (const key of keys) {
+      assert.ok(words[key].length <= 18, `${file} ${key} is ${words[key].length} characters: ${words[key]}`);
+    }
+  }
+});
+
 test("every language loaders.ts names has its file", () => {
   const named = [...loaders.matchAll(/import\("\.\/locales\/([\w-]+\.ts)"\)/g)].map((m) => m[1]).sort();
   assert.deepEqual(named, [...files].sort());

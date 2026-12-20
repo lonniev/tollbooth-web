@@ -49,10 +49,10 @@ export default function SignInLinks({
   return (
     <nav aria-label={t("signin.links.label")} className={c.root} data-tour="tb.gate.links">
       {lead && <p className={c.lead}>{lead}</p>}
-      <ul className={c.list}>
+      <ul className={cx("m-0 list-none p-0", c.list)}>
         {links.map((l) => (
           <li key={l.id} className={c.item}>
-            <a href={l.href} target="_blank" rel="noopener noreferrer" className={cx(c.link)}>
+            <a href={l.href} target="_blank" rel="noopener noreferrer" className={cx("no-underline", c.link)}>
               {l.logo && <img src={l.logo} alt="" width={40} height={40} className={c.logo} />}
               <span className={c.text}>
                 <span className={c.name}>{l.name}</span>

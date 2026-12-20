@@ -57,7 +57,7 @@ export default function SignInSteps({
 }: SignInStepsProps) {
   const t = useT();
   return (
-    <ol aria-label={label === undefined ? t("signin.steps.label") : label} className={c.root} data-tour="tb.gate.steps">
+    <ol aria-label={label === undefined ? t("signin.steps.label") : label} className={cx("m-0 list-none p-0", c.root)} data-tour="tb.gate.steps">
       {steps.map((s, i) => {
         const state = stepState(s, stage);
         return (
