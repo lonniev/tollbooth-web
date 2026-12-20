@@ -2,6 +2,12 @@
 
 Changes not yet released live in `changelog.d/`, one file per change — see the README there for why, and `scripts/changelog.py` for what folds them in at release time.
 
+## [4.14.1] — 2026-12-19
+
+### Changed
+
+- Deposited and consumed wallet marks are a money bag and money with wings, so the two kinds stay distinct at phone size. Available balance, expired, active tranches, next expiry, an open invoice and a settled top-up keep the marks they had.
+
 ## [4.14.0] — 2026-12-19
 
 ### Added
