@@ -2,6 +2,14 @@
 
 Changes not yet released live in `changelog.d/`, one file per change — see the README there for why, and `scripts/changelog.py` for what folds them in at release time.
 
+## [4.15.1] — 2026-12-24
+
+### Fixed
+
+- `InfoTip` keeps its helper sentence in a readable bubble. The panel had
+  shrunk to the `(i)` on Safari and iPad, wrapping the sentence into a tall
+  strip down the page.
+
 ## [4.15.0] — 2026-12-24
 
 ### Added
