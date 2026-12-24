@@ -493,6 +493,7 @@ const zh: Translation = {
   "table.filter": "筛选",
   "table.filtered": "已筛选：{{summary}}",
   "refresh.label": "刷新",
+  "infoTip.label": "更多信息",
   "tour.progress": "{{current}} / {{total}}",
   "tour.next": "下一步",
   "tour.back": "上一步",

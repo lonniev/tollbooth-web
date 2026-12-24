@@ -80,6 +80,7 @@ export {
 export { default as PriceSheet, type PriceSheetProps } from "./PriceSheet.tsx";
 export { default as QuoteScroller, type QuoteScrollerProps, type QuoteScrollerClassNames } from "./QuoteScroller.tsx";
 export { default as Term, type TermProps, type TermClassNames } from "./Term.tsx";
+export { default as InfoTip, type InfoTipProps, type InfoTipClassNames } from "./InfoTip.tsx";
 export { default as TermsOfUse, type TermsOfUseProps, type TermsOfUseClassNames } from "./TermsOfUse.tsx";
 export {
   default as SessionKeyClaim,

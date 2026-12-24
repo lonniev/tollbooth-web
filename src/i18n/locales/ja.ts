@@ -525,6 +525,7 @@ const ja: Translation = {
   "table.filter": "絞り込み",
   "table.filtered": "絞り込み中：{{summary}}",
   "refresh.label": "更新",
+  "infoTip.label": "詳細",
   // the tour's own controls
   "tour.progress": "{{current}} / {{total}}",
   "tour.next": "次へ",

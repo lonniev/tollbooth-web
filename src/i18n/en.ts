@@ -529,6 +529,7 @@ export const en = {
   "table.filter": "Filter",
   "table.filtered": "Filtered: {{summary}}",
   "refresh.label": "Refresh",
+  "infoTip.label": "More info",
   // the tour's own controls
   "tour.progress": "{{current}} of {{total}}",
   "tour.next": "Next",

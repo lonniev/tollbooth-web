@@ -493,6 +493,7 @@ const hi: Translation = {
   "table.filter": "छाँटो",
   "table.filtered": "छाँटा गया: {{summary}}",
   "refresh.label": "रिफ़्रेश",
+  "infoTip.label": "और जानकारी",
   "tour.progress": "{{total}} में से {{current}}",
   "tour.next": "आगे",
   "tour.back": "पीछे",
