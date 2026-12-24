@@ -2,6 +2,24 @@
 
 Changes not yet released live in `changelog.d/`, one file per change — see the README there for why, and `scripts/changelog.py` for what folds them in at release time.
 
+## [4.15.0] — 2026-12-24
+
+### Added
+
+- `InfoTip` draws a small `(i)` beside a form field label and holds the
+  helper sentence in a popup. Hover, keyboard focus, or a tap opens it;
+  a second tap, Escape, or a press elsewhere puts it away. The control is
+  `type="button"`, so it never submits the form it sits in.
+
+### Fixed
+
+- The sign-in gate is wider on a tablet and a desktop (`max-w-2xl`, still
+  full width on a phone). The proof step's two actions read "Use Browser"
+  and "Done. Verify" in every language, each on one line, centred in matching
+  pills with no link underline. The 0xchat and Pricing Studio cards drop the
+  list bullets and link underlines a site without Tailwind's reset was
+  showing.
+
 ## [4.14.1] — 2026-12-19
 
 ### Changed
