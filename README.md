@@ -15,7 +15,7 @@ features. It is the peer of the `tollbooth-dpyc` Python wheel.
   `BalanceAndTopUp`, `PatronCredentialsPanel`, `UsageSummary`, `PriceSheet`, `PatronFundingStatus` /
   `OperatorFundingStatus`, `BuildInfoPanel`, `TimezonePicker`, `TableFilter`,
   `SortHeader` / `PageControls` / `TableShell`, `ThemeToggle`, `ErrorBoundary`,
-  `AvatarPicker`, `DebugPanel`, `QuoteScroller`, `Term`, `useSession`,
+  `AvatarPicker`, `DebugPanel`, `QuoteScroller`, `Term`, `InfoTip`, `useSession`,
   `useBalance`, `useTheme`, `useTimezone`, `useDebugLog`
 - **Time zone** — the patron's display zone and the conversions every clock
   needs (render, datetime-local, day-filter bounds), DST-correct
@@ -662,6 +662,35 @@ import { Term } from "@tollbooth-dpyc/web/react";
 Props: `label`, `said`, `children` (what this page adds under the shared
 meaning), `align` (`"right"` by default), `badgeLabel`, and `classNames`
 (`root`, `word`, `badge`, `panel`, `extra`).
+
+### A helper sentence beside a field label
+
+`<InfoTip>` is the small `(i)` that sits inline beside a form field's label
+and holds the helper sentence that used to stack under the form. Hover,
+keyboard focus, or a tap opens it. A second tap, Escape, a press elsewhere,
+or leaving the `(i)` puts it away. A tap pins it open so a tablet can read
+it. The control is `type="button"`, so it never submits the form, and a tap
+inside a `<label>` leaves the field unfocused. The panel stays on screen on
+a narrow display.
+
+The sentence is the site's own. A default look uses the `--tb-*` tokens;
+`classNames`, `className` and `style` restyle it.
+
+```tsx
+import { InfoTip } from "@tollbooth-dpyc/web/react";
+
+<label>
+  Wait (s)
+  <InfoTip
+    text="Time in seconds to allow you to notice and respond. This is not the invoice expiration duration."
+    label="More info about Wait (s)"
+  />
+</label>
+```
+
+Props: `text` (or `tip`, or `children`), `label` (the `(i)` button's
+accessible name; default "More info"), `className`, `style`, and
+`classNames` (`root`, `button`, `panel`).
 
 ### The Good Brew shelf
 

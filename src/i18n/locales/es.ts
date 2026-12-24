@@ -504,6 +504,7 @@ const es: Translation = {
   "table.filter": "Filtrar",
   "table.filtered": "Filtrado: {{summary}}",
   "refresh.label": "Actualizar",
+  "infoTip.label": "Más información",
   "tour.progress": "{{current}} de {{total}}",
   "tour.next": "Siguiente",
   "tour.back": "Atrás",

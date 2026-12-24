@@ -142,3 +142,15 @@
 }
 .tb-npub-note { font-size: 0.875rem; color: var(--tb-muted); }
 .tb-npub-problem { font-size: 0.875rem; color: var(--tb-err-ink); }
+
+/* InfoTip: a compact (i) beside a field label, and the helper sentence it holds. */
+.tb-info-tip-btn:hover,
+.tb-info-tip-btn:focus-visible,
+.tb-info-tip-btn[aria-expanded="true"] {
+  border-color: var(--tb-accent);
+  color: var(--tb-accent);
+}
+.tb-info-tip-btn:focus-visible {
+  outline: 2px solid var(--tb-accent);
+  outline-offset: 2px;
+}

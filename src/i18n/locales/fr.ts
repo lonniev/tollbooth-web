@@ -509,6 +509,7 @@ const fr: Translation = {
   "table.filter": "Filtrer",
   "table.filtered": "Filtré : {{summary}}",
   "refresh.label": "Actualiser",
+  "infoTip.label": "Plus d'infos",
   "tour.progress": "{{current}} sur {{total}}",
   "tour.next": "Suivant",
   "tour.back": "Retour",
