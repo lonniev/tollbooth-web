@@ -146,6 +146,10 @@ describe("InfoTip interaction", () => {
     assert.equal(button.getAttribute("aria-expanded"), "true");
     assert.equal(button.getAttribute("aria-describedby"), tip.id);
     assert.ok(tip.id);
+    const drawn = tip.getAttribute("style") ?? "";
+    assert.match(drawn, /position:\s*fixed/);
+    assert.match(drawn, /max-content/);
+    assert.match(drawn, /max-width:\s*min\(18rem,\s*calc\(100vw - 1\.5rem\)\)/);
   });
 
   it("opens on hover and on keyboard focus", async () => {
