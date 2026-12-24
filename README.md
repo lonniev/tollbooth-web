@@ -670,8 +670,8 @@ and holds the helper sentence that used to stack under the form. Hover,
 keyboard focus, or a tap opens it. A second tap, Escape, a press elsewhere,
 or leaving the `(i)` puts it away. A tap pins it open so a tablet can read
 it. The control is `type="button"`, so it never submits the form, and a tap
-inside a `<label>` leaves the field unfocused. The panel stays on screen on
-a narrow display.
+inside a `<label>` leaves the field unfocused. The panel keeps a readable
+width and stays on screen on a narrow display.
 
 The sentence is the site's own. A default look uses the `--tb-*` tokens;
 `classNames`, `className` and `style` restyle it.

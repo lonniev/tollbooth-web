@@ -11,9 +11,14 @@
  * The control is `type="button"`, so it never submits a parent form. Presses
  * stay on the (i), so a tap inside a `<label>` leaves the field unfocused.
  *
- * The panel sits under the (i), wraps, is never wider than the screen, and is
- * slid back inside the screen when it would run off an edge. When there is
- * no room below, it opens above.
+ * The panel is `position: fixed` and sized to its sentence (`width:
+ * max-content`, never wider than the screen). An absolutely positioned panel
+ * inside the tiny (i) wrapper shrinks to that wrapper on Safari: `width:
+ * auto` takes the containing block as the available width, so the sentence
+ * wraps into a tall strip. Fixed positioning uses the viewport, and
+ * `max-content` keeps a readable bubble even if an ancestor is the containing
+ * block. The bubble is placed from the (i)'s `getBoundingClientRect()` and
+ * clamped inside the screen. When there is no room below, it opens above.
  *
  * A default look uses the `--tb-*` tokens. A site restyles with `classNames`,
  * `className` and `style`.
@@ -32,7 +37,8 @@ import {
   type ReactNode,
 } from "react";
 import { Info } from "lucide-react";
-import { inside } from "./onScreen.ts";
+import { placeTip } from "./onScreen.ts";
+import { oncePerFrame } from "./panelPlacement.ts";
 import { cx } from "./cx.ts";
 import { useT } from "./useT.ts";
 
@@ -91,10 +97,11 @@ const BUTTON_LIT: CSSProperties = {
 };
 
 const PANEL: CSSProperties = {
-  position: "absolute",
+  position: "fixed",
   zIndex: 30,
-  left: 0,
-  maxWidth: "min(18rem, calc(100vw - 2rem))",
+  width: "max-content",
+  maxWidth: "min(18rem, calc(100vw - 1.5rem))",
+  boxSizing: "border-box",
   padding: "0.45rem 0.6rem",
   borderRadius: "0.5rem",
   border: "1px solid var(--tb-line, #d7dce3)",
@@ -110,8 +117,6 @@ const PANEL: CSSProperties = {
   fontSize: "0.8125rem",
   lineHeight: 1.4,
 };
-
-const EDGE = 8;
 
 export default function InfoTip({
   text,
@@ -129,8 +134,7 @@ export default function InfoTip({
   const [pinned, setPinned] = useState(false);
   const [hovered, setHovered] = useState(false);
   const [focused, setFocused] = useState(false);
-  const [slide, setSlide] = useState(0);
-  const [above, setAbove] = useState(false);
+  const [place, setPlace] = useState<{ left: number; top: number } | null>(null);
   const box = useRef<HTMLSpanElement>(null);
   const panel = useRef<HTMLSpanElement>(null);
   /** A lift already toggled it, so the click that may follow must not undo it. */
@@ -141,19 +145,32 @@ export default function InfoTip({
   const open = said != null && (pinned || hovered || focused);
 
   useLayoutEffect(() => {
-    if (!open || !panel.current) {
-      setSlide(0);
-      setAbove(false);
+    if (!open || !panel.current || !box.current) {
+      setPlace(null);
       return;
     }
-    const r = panel.current.getBoundingClientRect();
-    const width = document.documentElement.clientWidth;
-    const height = document.documentElement.clientHeight;
-    const nextSlide = inside(r.left, r.right, width);
-    setSlide((s) => (s === nextSlide ? s : nextSlide));
-    const root = box.current?.getBoundingClientRect();
-    const nextAbove = !!(root && r.bottom > height - EDGE && root.top > r.height + EDGE);
-    setAbove((v) => (v === nextAbove ? v : nextAbove));
+    const placeNow = () => {
+      const trigger = box.current?.getBoundingClientRect();
+      const tipBox = panel.current?.getBoundingClientRect();
+      if (!trigger || !tipBox) return;
+      const next = placeTip(
+        trigger,
+        { width: tipBox.width, height: tipBox.height },
+        { width: document.documentElement.clientWidth, height: document.documentElement.clientHeight },
+      );
+      setPlace((p) => (p && p.left === next.left && p.top === next.top ? p : next));
+    };
+    placeNow();
+    const frame = oncePerFrame(placeNow);
+    window.addEventListener("resize", frame.schedule);
+    window.addEventListener("orientationchange", frame.schedule);
+    window.addEventListener("scroll", frame.schedule, { capture: true, passive: true });
+    return () => {
+      frame.cancel();
+      window.removeEventListener("resize", frame.schedule);
+      window.removeEventListener("orientationchange", frame.schedule);
+      window.removeEventListener("scroll", frame.schedule, true);
+    };
   }, [open, said]);
 
   useEffect(() => {
@@ -276,8 +293,9 @@ export default function InfoTip({
           className={cx("tb-info-tip-panel", classNames.panel)}
           style={{
             ...PANEL,
-            ...(above ? { bottom: "100%", marginBottom: "0.3rem" } : { top: "100%", marginTop: "0.3rem" }),
-            transform: slide ? `translateX(${slide}px)` : undefined,
+            left: place?.left ?? 0,
+            top: place?.top ?? 0,
+            visibility: place ? "visible" : "hidden",
           }}
         >
           {said}
