@@ -2,7 +2,7 @@
  * The Profile page every site composed for itself, in one grouping for all of
  * them: You, Money, This site, Operator, About. Sessions and grants sit in You.
  * Each group is a `<details>`
- * that folds open and shut, its body a grid of panels.
+ * that folds open and shut, its body a shortest-column pack of panels.
  *
  * Each built-in section is on by default; `false` turns it off and an object
  * passes it its own props. A site's own panels go in `panels.<group>`, after
@@ -17,6 +17,7 @@ import type { Kind0 } from "../standardTools.ts";
 import type { TimezonePref } from "../timezone.ts";
 import { accountGroups, type AccountGroup, type AccountSection } from "./accountSections.ts";
 import BuildInfoPanel, { type BuildInfoPanelProps } from "./BuildInfoPanel.tsx";
+import MasonryColumns from "./MasonryColumns.tsx";
 import NostrProfilePanel from "./NostrProfilePanel.tsx";
 import OperatorProperties, { type OperatorPropertiesProps } from "./OperatorProperties.tsx";
 import GrantsPanel from "./GrantsPanel.tsx";
@@ -44,7 +45,7 @@ export interface AccountThemeProps extends ThemeToggleProps, AccountSectionText 
 export interface AccountPageClassNames {
   root?: string;
   heading?: string;
-  /** Each group: the `<details>`, its `<summary>`, and the grid of panels inside. */
+  /** Each group: the `<details>`, its `<summary>`, and the packed panels inside. */
   group?: string;
   groupSummary?: string;
   groupBody?: string;
@@ -81,12 +82,6 @@ export interface AccountPageProps {
   signOutLabel?: ReactNode;
   classNames?: AccountPageClassNames;
 }
-
-/** A group's panels side by side where they fit, one column on a phone. Never CSS columns: they split cards. */
-const GRID = {
-  display: "grid", gap: "0.75rem", alignItems: "start",
-  gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 26rem), 1fr))",
-} as const;
 
 /** Each group's title, named key by key so every key is found where it is asked for. */
 const GROUP_TITLE = {
@@ -187,17 +182,19 @@ export default function AccountPage({
       {plan.map(({ group, sections, panels: given }) => (
         <details key={group} open className={c.group} data-account-group={group}>
           <summary className={c.groupSummary}>{t(GROUP_TITLE[group])}</summary>
-          <div className={c.groupBody} style={c.groupBody ? undefined : GRID}>
-            {sections.map((s) => <div key={s} style={{ display: "contents" }}>{section(s)}</div>)}
-            {given && group !== "about" && panels[group]}
-            {group === "you" && onSignOut && (
-              <div className={c.actions}>
-                <button type="button" onClick={onSignOut} className={c.signOut}>
-                  {signOutLabel}
-                </button>
-              </div>
-            )}
-          </div>
+          {(sections.length > 0 || (given && group !== "about")) && (
+            <MasonryColumns className={c.groupBody}>
+              {sections.map((s) => <div key={s}>{section(s)}</div>)}
+              {given && group !== "about" && panels[group]}
+            </MasonryColumns>
+          )}
+          {group === "you" && onSignOut && (
+            <div className={c.actions} style={c.actions ? undefined : { marginTop: "0.75rem" }}>
+              <button type="button" onClick={onSignOut} className={c.signOut}>
+                {signOutLabel}
+              </button>
+            </div>
+          )}
         </details>
       ))}
     </div>
