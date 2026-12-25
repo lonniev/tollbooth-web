@@ -2,6 +2,15 @@
 
 Changes not yet released live in `changelog.d/`, one file per change — see the README there for why, and `scripts/changelog.py` for what folds them in at release time.
 
+## [4.16.1] — 2026-12-25
+
+### Fixed
+
+- Account sections pack their cards into the shortest column, so a short
+  card no longer leaves a blank the height of a tall neighbour. Log out
+  stays full width under the You cards. Dropdowns inside a card stay
+  visible, and an open field keeps its focus when a neighbour grows.
+
 ## [4.16.0] — 2026-12-25
 
 ### Added
