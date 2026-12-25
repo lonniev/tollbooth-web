@@ -15,7 +15,7 @@ features. It is the peer of the `tollbooth-dpyc` Python wheel.
   `BalanceAndTopUp`, `PatronCredentialsPanel`, `UsageSummary`, `PriceSheet`, `PatronFundingStatus` /
   `OperatorFundingStatus`, `BuildInfoPanel`, `TimezonePicker`, `TableFilter`,
   `SortHeader` / `PageControls` / `TableShell`, `ThemeToggle`, `ErrorBoundary`,
-  `AvatarPicker`, `DebugPanel`, `QuoteScroller`, `Term`, `InfoTip`, `useSession`,
+  `AvatarPicker`, `DebugPanel`, `QuoteScroller`, `Term`, `InfoTip`, `GrantsPanel`, `useSession`,
   `useBalance`, `useTheme`, `useTimezone`, `useDebugLog`
 - **Time zone** — the patron's display zone and the conversions every clock
   needs (render, datetime-local, day-filter bounds), DST-correct
@@ -347,9 +347,12 @@ function Nav() {
   `isActive` and `renderLink` (plain `<a>` and `location.pathname` by
   default); `matchesPath(pathname, href, end)` is segment-bounded.
 - `AccountPage`: one grouping for every site, each group a `<details>` that
-  folds: **You** (Nostr profile, appearance, time zone, session key, then Log
-  out), **Money** (usage, peers), **This site**, **Operator** (operator
-  properties; drawn for the operator alone), **About** (build). Each built-in
+  folds: **You** (Nostr profile, appearance, time zone, session key, sessions
+  and grants, then Log out), **Money** (usage, peers), **This site**,
+  **Operator** (operator properties; drawn for the operator alone), **About**
+  (build). Sessions and grants lists holder sessions and peer grants, with
+  multi-select revoke; an operator that does not yet list those tools hides
+  the panel. Each built-in
   section is `false` or its own props; `panels.you|money|site|operator` hold
   the site's own panels, after that group's sections. A group's body is a grid
   (`classNames.groupBody`, or a default one), never CSS columns, which split

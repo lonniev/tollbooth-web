@@ -1,6 +1,7 @@
 /**
  * The Profile page every site composed for itself, in one grouping for all of
- * them: You, Money, This site, Operator, About. Each group is a `<details>`
+ * them: You, Money, This site, Operator, About. Sessions and grants sit in You.
+ * Each group is a `<details>`
  * that folds open and shut, its body a grid of panels.
  *
  * Each built-in section is on by default; `false` turns it off and an object
@@ -18,6 +19,7 @@ import { accountGroups, type AccountGroup, type AccountSection } from "./account
 import BuildInfoPanel, { type BuildInfoPanelProps } from "./BuildInfoPanel.tsx";
 import NostrProfilePanel from "./NostrProfilePanel.tsx";
 import OperatorProperties, { type OperatorPropertiesProps } from "./OperatorProperties.tsx";
+import GrantsPanel from "./GrantsPanel.tsx";
 import PeersPanel from "./PeersPanel.tsx";
 import SessionKeyClaim, { type SessionKeyClaimProps } from "./SessionKeyClaim.tsx";
 import TextSizeToggle from "./TextSizeToggle.tsx";
@@ -67,6 +69,8 @@ export interface AccountPageProps {
   usage?: boolean | UsageSummaryProps;
   /** Who may see and fund this account, and whose accounts it funds. */
   peers?: boolean;
+  /** Active sessions and the peer grants this patron issued. */
+  grants?: boolean;
   timezone?: boolean | AccountTimezoneProps;
   theme?: boolean | AccountThemeProps;
   build?: boolean | BuildInfoPanelProps;
@@ -103,6 +107,7 @@ export default function AccountPage({
   operator,
   usage,
   peers,
+  grants,
   timezone,
   theme,
   build,
@@ -128,6 +133,7 @@ export default function AccountPage({
     operator: operator !== false,
     usage: usage !== false,
     peers: peers !== false,
+    grants: grants !== false,
     timezone: timezone !== false,
     theme: theme !== false,
     build: build !== false,
@@ -140,13 +146,15 @@ export default function AccountPage({
       case "sessionKey":
         // Keyed by npub so a revealed key never carries across a sign-in.
         return <SessionKeyClaim key={npub} npub={npub} {...opts(sessionKey)} />;
+      case "grants":
+        return <GrantsPanel key={npub} npub={npub} onSignOut={onSignOut} />;
       case "operator":
         return <OperatorProperties heading={null} {...opts(operator)} />;
       case "usage":
         return <UsageSummary {...opts(usage)} />;
       case "peers":
         // Keyed by npub so a half-made ask never carries across a sign-in.
-        return <PeersPanel key={npub} npub={npub} />;
+        return <PeersPanel key={npub} npub={npub} sponsorsListedInGrants={grants !== false} />;
       case "timezone": {
         const { heading: h, intro, note, ...picker } = opts<AccountTimezoneProps>(timezone);
         return (

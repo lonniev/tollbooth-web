@@ -54,6 +54,10 @@ const STANDARD_BOOTSTRAP = [
   "receive_patron_credentials",
   "request_peer_grant",
   "receive_peer_grant",
+  // Holder and peer grant lists take `patron_npub`, not `npub`.
+  "list_active_grants",
+  "revoke_holder_grants",
+  "revoke_peer_grants",
   // The operator's own settings take no npub: reading them is free, and setting
   // one is proved by the signed connection, which must be the operator's.
   "get_operator_properties",

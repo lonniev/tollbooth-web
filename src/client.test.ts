@@ -24,6 +24,12 @@ test("the operator's properties go without an npub, which the SDK's tools refuse
   assert.equal(takesNoNpub("set_operator_property"), true);
 });
 
+test("grant list and revoke tools go without an npub, which they do not take", () => {
+  assert.equal(takesNoNpub("list_active_grants"), true);
+  assert.equal(takesNoNpub("revoke_holder_grants"), true);
+  assert.equal(takesNoNpub("revoke_peer_grants"), true);
+});
+
 test("an operator's prefix is what its service_status tool names", () => {
   assert.equal(prefixFromTools(["goodearth_check_balance", "goodearth_service_status"]), "goodearth");
   assert.equal(prefixFromTools(["oracle_about"]), null);
