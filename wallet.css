@@ -342,3 +342,23 @@
 .tb-peers-ask .tb-wallet-row { justify-content: flex-end; }
 .tb-peers-phrase { font-family: ui-monospace, monospace; }
 .tb-peers .tb-wallet-line > .tb-wallet-section { margin-top: 0.75rem; }
+
+/* Sessions and grants (GrantsPanel): holder sessions and peer grants. */
+.tb-grants-head { justify-content: space-between; }
+.tb-grants-head .tb-wallet-title { display: inline-flex; align-items: center; margin: 0; }
+.tb-grants .tb-wallet-subtitle { display: inline-flex; align-items: center; }
+.tb-grants-row { align-items: flex-start; }
+.tb-grants-pick { display: flex; align-items: flex-start; gap: 0.6rem; min-width: 0; flex: 1; cursor: pointer; }
+.tb-grants-pick input { margin-top: 0.35rem; width: 1.1rem; height: 1.1rem; flex: none; }
+.tb-grants-name { display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem; }
+.tb-grants-badge {
+  display: inline-flex; align-items: center;
+  padding: 0.1rem 0.5rem; border-radius: 9999px;
+  border: 1px solid var(--tb-accent); color: var(--tb-accent);
+  font-size: 0.75rem; font-weight: 600;
+}
+.tb-grants-stepup {
+  display: grid; gap: 0.5rem;
+  margin-top: 0.75rem; padding: 0.75rem;
+  border: 1px solid var(--tb-wallet-line); border-radius: 0.75rem;
+}

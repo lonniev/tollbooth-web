@@ -8,13 +8,13 @@ const shape = (plan: ReturnType<typeof accountGroups>) =>
 describe("the account page's groups", () => {
   it("puts every built-in section in exactly one group, in the one order", () => {
     const all = ACCOUNT_GROUPS.flatMap((g) => g.sections);
-    assert.deepEqual(all, ["profile", "theme", "timezone", "sessionKey", "usage", "peers", "operator", "build"]);
+    assert.deepEqual(all, ["profile", "theme", "timezone", "sessionKey", "grants", "usage", "peers", "operator", "build"]);
     assert.equal(new Set(all).size, all.length);
   });
 
   it("draws you, money and about for a patron, and operator only for the operator", () => {
     assert.deepEqual(shape(accountGroups({}, {}, { operator: false })),
-      ["you:profile,theme,timezone,sessionKey", "money:usage,peers", "about:build"]);
+      ["you:profile,theme,timezone,sessionKey,grants", "money:usage,peers", "about:build"]);
     assert.deepEqual(shape(accountGroups({}, {}, { operator: true })).map((s) => s.split(":")[0]),
       ["you", "money", "operator", "about"]);
   });
@@ -26,11 +26,11 @@ describe("the account page's groups", () => {
 
   it("marks a group the site adds to, and drops a group left empty", () => {
     const plan = shape(accountGroups({ usage: false, peers: false, build: false }, { money: "wallet" }, { operator: false }));
-    assert.deepEqual(plan, ["you:profile,theme,timezone,sessionKey", "money:+"]);
+    assert.deepEqual(plan, ["you:profile,theme,timezone,sessionKey,grants", "money:+"]);
   });
 
   it("keeps the you group for Log out even with every section of it hidden", () => {
-    const hidden = { profile: false, theme: false, timezone: false, sessionKey: false };
+    const hidden = { profile: false, theme: false, timezone: false, sessionKey: false, grants: false };
     assert.equal(shape(accountGroups(hidden, {}, { operator: false, signOut: true }))[0], "you:");
     assert.ok(!shape(accountGroups(hidden, {}, { operator: false })).some((s) => s.startsWith("you")));
   });

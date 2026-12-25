@@ -2,7 +2,7 @@
  * How `AccountPage` groups what it draws, one grouping for every site.
  *
  * Five groups, in this order:
- *   - you: who you are and how pages look to you;
+ *   - you: who you are, how pages look to you, and the sessions signed in as you;
  *   - money: what you hold here, and who funds whom;
  *   - site: what this site keeps for you (a calendar feed, a station key…);
  *   - operator: what the operator tunes, drawn for the operator alone;
@@ -12,13 +12,13 @@
  */
 
 export type AccountSection =
-  "profile" | "sessionKey" | "operator" | "usage" | "peers" | "timezone" | "theme" | "build";
+  "profile" | "sessionKey" | "grants" | "operator" | "usage" | "peers" | "timezone" | "theme" | "build";
 
 export type AccountGroup = "you" | "money" | "site" | "operator" | "about";
 
 /** Each group and its built-in sections, in the order they are drawn. */
 export const ACCOUNT_GROUPS: readonly { group: AccountGroup; sections: readonly AccountSection[] }[] = [
-  { group: "you", sections: ["profile", "theme", "timezone", "sessionKey"] },
+  { group: "you", sections: ["profile", "theme", "timezone", "sessionKey", "grants"] },
   { group: "money", sections: ["usage", "peers"] },
   { group: "site", sections: [] },
   { group: "operator", sections: ["operator"] },

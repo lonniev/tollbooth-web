@@ -19,6 +19,7 @@ import {
   type PeerGrant,
 } from "../standardTools.ts";
 import { shortNpub } from "../avatar.ts";
+import { grantsToolsAvailable } from "../grants.ts";
 import { afterApproval, afterAsk, askSides, grantEndsText, peerTarget, type AskPhase } from "../peers.ts";
 import { formatSats } from "../wallet.ts";
 import { NpubField } from "./NpubField.tsx";
@@ -55,14 +56,21 @@ function Who({ npub }: { npub: string }) {
 export interface PeersPanelProps {
   /** The signed-in npub. */
   npub: string;
+  /**
+   * When the Account page also draws Sessions & grants, that panel lists and
+   * revokes the sponsors of this account. This panel then keeps the ask and
+   * the accounts this npub sponsors, so the two lists do not fight.
+   */
+  sponsorsListedInGrants?: boolean;
 }
 
-export default function PeersPanel({ npub }: PeersPanelProps) {
+export default function PeersPanel({ npub, sponsorsListedInGrants = false }: PeersPanelProps) {
   const t = useT();
   const [peers, setPeers] = useState<PeerGrant[]>([]);
   const [patrons, setPatrons] = useState<PatronGrant[]>([]);
   const [loading, setLoading] = useState(true);
   const [problem, setProblem] = useState("");
+  const [hideSponsors, setHideSponsors] = useState(false);
 
   const refresh = useCallback(async () => {
     setLoading(true);
@@ -85,11 +93,29 @@ export default function PeersPanel({ npub }: PeersPanelProps) {
     void refresh();
   }, [refresh, npub]);
 
+  useEffect(() => {
+    if (!sponsorsListedInGrants) {
+      setHideSponsors(false);
+      return;
+    }
+    let live = true;
+    grantsToolsAvailable().then(
+      (yes) => live && setHideSponsors(yes),
+      () => live && setHideSponsors(false),
+    );
+    return () => {
+      live = false;
+    };
+  }, [sponsorsListedInGrants, npub]);
+
   async function end(peer: string, patron?: string) {
     try {
       const r = await revokePeerGrant(peer, patron, { bestEffort: true });
       if (r.success === false) setProblem(r.error ?? t("peers.notEnded"));
-      else void refresh();
+      else {
+        globalThis.dispatchEvent?.(new Event("tollbooth:grants-changed"));
+        void refresh();
+      }
     } catch (e) {
       setProblem((e as Error).message);
     }
@@ -102,30 +128,32 @@ export default function PeersPanel({ npub }: PeersPanelProps) {
         <p className="tb-wallet-note">{t("peers.canRead")}</p>
         <p className="tb-wallet-note">{t("peers.cannotSpend")}</p>
 
-        <div className="tb-peers-part">
-          <h3 className="tb-wallet-subtitle">
-            {loading ? t("peers.yourSponsors") : t("peers.yourSponsorsCounted", { n: peers.length })}
-          </h3>
-          {loading ? (
-            <p className="tb-wallet-note">{t("peers.loading")}</p>
-          ) : peers.length === 0 ? (
-            <p className="tb-wallet-note">{t("peers.noSponsors")}</p>
-          ) : (
-            <ul className="tb-wallet-list">
-              {peers.map((p) => (
-                <li key={p.peer_npub} className="tb-wallet-coupon">
-                  <div>
-                    <Who npub={p.peer_npub} />
-                    <div className="tb-wallet-note">{grantEndsText(p.expires_at)}</div>
-                  </div>
-                  <button type="button" onClick={() => void end(p.peer_npub)} className="tb-wallet-action">
-                    {t("peers.revoke")}
-                  </button>
-                </li>
-              ))}
-            </ul>
-          )}
-        </div>
+        {!hideSponsors && (
+          <div className="tb-peers-part">
+            <h3 className="tb-wallet-subtitle">
+              {loading ? t("peers.yourSponsors") : t("peers.yourSponsorsCounted", { n: peers.length })}
+            </h3>
+            {loading ? (
+              <p className="tb-wallet-note">{t("peers.loading")}</p>
+            ) : peers.length === 0 ? (
+              <p className="tb-wallet-note">{t("peers.noSponsors")}</p>
+            ) : (
+              <ul className="tb-wallet-list">
+                {peers.map((p) => (
+                  <li key={p.peer_npub} className="tb-wallet-coupon">
+                    <div>
+                      <Who npub={p.peer_npub} />
+                      <div className="tb-wallet-note">{grantEndsText(p.expires_at)}</div>
+                    </div>
+                    <button type="button" onClick={() => void end(p.peer_npub)} className="tb-wallet-action">
+                      {t("peers.revoke")}
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </div>
+        )}
 
         <div className="tb-peers-part">
           <h3 className="tb-wallet-subtitle">
@@ -241,6 +269,7 @@ function AskByNpub({ npub, onGranted }: { npub: string; onGranted: () => void })
       setProblem(next.problem);
       if (next.granted) {
         setPicked("");
+        globalThis.dispatchEvent?.(new Event("tollbooth:grants-changed"));
         onGranted();
       }
     });
