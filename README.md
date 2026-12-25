@@ -354,9 +354,12 @@ function Nav() {
   multi-select revoke; an operator that does not yet list those tools hides
   the panel. Each built-in
   section is `false` or its own props; `panels.you|money|site|operator` hold
-  the site's own panels, after that group's sections. A group's body is a grid
-  (`classNames.groupBody`, or a default one), never CSS columns, which split
-  cards. A tour step pointing inside a folded group opens it first.
+  the site's own panels, after that group's sections. A group's body packs
+  its cards into the shortest column (`classNames.groupBody` styles that
+  pack), so a short card does not leave a blank the height of a tall
+  neighbour. One column on a phone stays in normal flow. Never CSS columns,
+  which split cards. Log out sits under the You pack, full width. A tour
+  step pointing inside a folded group opens it first.
 - `RefreshButton`: spins (`motion-safe:animate-spin`, or
   `classNames.spinning`), is disabled and `aria-busy` while `onRefresh`'s
   promise runs or `busy` is set; `label` is the tooltip and accessible name.
