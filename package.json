@@ -86,9 +86,9 @@
     "@noble/curves": "2.5.2",
     "@noble/hashes": "2.5.1",
     "driver.js": "1.14.0",
-    "i18next": "27.2.16",
+    "i18next": "27.2.17",
     "qrcode-generator": "2.0.4",
-    "react-i18next": "18.0.4",
+    "react-i18next": "18.0.5",
     "react-markdown": "10.1.0",
     "remark-breaks": "4.0.0",
     "remark-gfm": "4.0.1"
