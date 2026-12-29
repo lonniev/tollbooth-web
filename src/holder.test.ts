@@ -4,6 +4,7 @@ import { beforeEach, test } from "node:test";
 import { configureTollbooth } from "./config.ts";
 import { connectAsHolder, holderBearer, isHolder } from "./holder.ts";
 import { signingFetch } from "./requestSigning.ts";
+import { readSignInDrop } from "./signInDrop.ts";
 
 class MemoryStorage {
   #m = new Map<string, string>();
@@ -110,6 +111,20 @@ test("a refused refresh ends the holder and the sign-ins it held", async () => {
   assert.equal(await holderBearer(), null);
   assert.equal(isHolder(), false);
   assert.equal(localStorage.getItem("chart:recent-logins:v1"), null);
+  assert.deepEqual(readSignInDrop(), { kind: "unknown" });
+});
+
+test("a refresh refused with a reset code records that the sign-in was reset", async () => {
+  tokenReplies.push({ access_token: "dpyc_ha_1", refresh_token: "dpyc_hr_1", expires_in: 30 });
+  await connectAsHolder();
+  const ok = globalThis.fetch;
+  define("fetch", async (input: string | URL | Request, init?: RequestInit) =>
+    String(input).endsWith("/token")
+      ? Response.json({ error: "invalid_grant", error_description: "holder_reset:refresh_replayed" }, { status: 401 })
+      : ok(input, init));
+  assert.equal(await holderBearer(), null);
+  assert.equal(isHolder(), false);
+  assert.deepEqual(readSignInDrop(), { kind: "reset" });
 });
 
 test("a network fault during refresh keeps the holder for the next try", async () => {

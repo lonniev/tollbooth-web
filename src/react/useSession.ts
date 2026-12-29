@@ -9,8 +9,8 @@
 
 import { useCallback, useEffect, useState } from "react";
 import { onProofExpired } from "../client.ts";
-import { translate } from "../i18n/index.ts";
 import { currentClaim, logOut } from "../identity.ts";
+import { clearSignInDrop, shouldExplainLapseOnArrival, signInLapseNotice } from "../signInDrop.ts";
 import { canSignFor, isProven } from "../signedIn.ts";
 
 export interface Session {
@@ -37,28 +37,32 @@ export function useSession(): Session {
   const [notice, setNotice] = useState("");
 
   const refresh = useCallback(() => {
+    clearSignInDrop();
     setState(read());
     setNotice("");
   }, []);
 
   const signOut = useCallback(() => {
     logOut();
+    clearSignInDrop();
     setState(read());
     setNotice("");
   }, []);
 
   const dismissNotice = useCallback(() => setNotice(""), []);
 
-  useEffect(
-    () =>
-      onProofExpired(() => {
-        // A tab that can sign for THIS npub lost nothing.
-        if (canSignFor(currentClaim())) return;
-        setNotice(translate("signin.sessionLapsed"));
-        setState(read());
-      }),
-    [],
-  );
+  useEffect(() => {
+    const claim = currentClaim();
+    if (!canSignFor(claim) && !isProven(claim) && shouldExplainLapseOnArrival()) {
+      setNotice(signInLapseNotice());
+    }
+    return onProofExpired(() => {
+      // A tab that can sign for THIS npub lost nothing.
+      if (canSignFor(currentClaim())) return;
+      setNotice(signInLapseNotice());
+      setState(read());
+    });
+  }, []);
 
   return { ...state, notice, dismissNotice, refresh, signOut };
 }

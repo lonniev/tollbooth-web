@@ -20,6 +20,7 @@
  */
 
 import { tollboothConfig } from "./config.ts";
+import { clearSignInDrop, dropFromTokenError, recordSignInDrop, type SignInDrop } from "./signInDrop.ts";
 import { key, readStored, removeStored, writeStored } from "./storage.ts";
 
 const TOKENS = "holder:v1";
@@ -55,9 +56,11 @@ function redirectUri(): string {
 /** The operator answered the token endpoint with a refusal, not a network fault. */
 class TokenRefused extends Error {
   readonly status: number;
-  constructor(status: number) {
+  readonly description: string;
+  constructor(status: number, description = "") {
     super(`The service refused the connection (${status}).`);
     this.status = status;
+    this.description = description;
   }
 }
 
@@ -93,9 +96,16 @@ export function holderConnection(baseOf: () => string, stored: string, onDrop: (
       return null;
     }
   };
-  const writeTokens = (t: Tokens) => writeStored(stored, JSON.stringify(t));
-  const drop = () => {
+  const writeTokens = (t: Tokens) => {
+    writeStored(stored, JSON.stringify(t));
+    if (stored === TOKENS) clearSignInDrop();
+  };
+  const drop = (reason?: SignInDrop | "forget") => {
     removeStored(stored);
+    if (stored === TOKENS) {
+      if (reason === "forget") clearSignInDrop();
+      else recordSignInDrop(reason ?? { kind: "unknown" });
+    }
     onDrop();
   };
 
@@ -121,7 +131,11 @@ export function holderConnection(baseOf: () => string, stored: string, onDrop: (
       headers: { "Content-Type": "application/x-www-form-urlencoded" },
       body: new URLSearchParams({ ...form, client_id: clientId, resource: `${baseOf()}/mcp` }),
     });
-    if (!r.ok) throw new TokenRefused(r.status);
+    if (!r.ok) {
+      const body = await r.json().catch(() => ({}));
+      const description = typeof body?.error_description === "string" ? body.error_description : "";
+      throw new TokenRefused(r.status, description);
+    }
     const t = await r.json();
     return {
       clientId,
@@ -181,7 +195,7 @@ export function holderConnection(baseOf: () => string, stored: string, onDrop: (
       return next.accessToken;
     } catch (e) {
       // A refusal ends this holder; a network fault leaves it for the next try.
-      if (e instanceof TokenRefused) drop();
+      if (e instanceof TokenRefused) drop(dropFromTokenError(e.description));
       return null;
     }
   }
@@ -212,7 +226,7 @@ export function holderConnection(baseOf: () => string, stored: string, onDrop: (
     },
     async forget() {
       const t = readTokens();
-      drop();
+      drop("forget");
       if (!t) return;
       try {
         await fetch(`${baseOf()}/revoke`, {
