@@ -1,0 +1,2 @@
+- The shared account menu accepts a settings block, so a site can put theme and text size beside Sign out instead of in the bar.
+- A light/dark theme toggle marks the theme the system is actually showing when the stored pick is still "system".

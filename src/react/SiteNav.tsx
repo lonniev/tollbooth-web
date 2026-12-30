@@ -59,6 +59,11 @@ export interface SiteNavAccount {
   avatarSize?: number;
   /** The avatar button's accessible name. Default "Account". */
   label?: string;
+  /**
+   * User settings drawn in the account menu, above Sign out. A site puts its
+   * theme and text-size controls here so they are not repeated in the bar.
+   */
+  settings?: ReactNode;
 }
 
 export interface SiteNavClassNames {
@@ -88,6 +93,8 @@ export interface SiteNavClassNames {
   accountHeading?: string;
   accountNpub?: string;
   accountLink?: string;
+  /** The settings block inside the account menu. */
+  accountSettings?: string;
   signOut?: string;
 }
 
@@ -281,6 +288,7 @@ function AccountMenu({
               })}
             </div>
           ))}
+          {account.settings ? <div className={c.accountSettings}>{account.settings}</div> : null}
           {onSignOut && (
             <button
               type="button"

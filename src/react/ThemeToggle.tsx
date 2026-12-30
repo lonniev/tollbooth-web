@@ -7,7 +7,7 @@
 
 import type { ReactNode } from "react";
 import type { TranslationKey } from "../i18n/index.ts";
-import { THEMES, type Theme } from "../theme.ts";
+import { THEMES, resolveTheme, type Theme } from "../theme.ts";
 import { useT } from "./useT.ts";
 import { useTheme } from "./useTheme.ts";
 
@@ -34,7 +34,7 @@ export default function ThemeToggle({ themes = THEMES, labels = {}, fallback = "
   return (
     <div role="radiogroup" aria-label={tr("theme.label")} className={c.root}>
       {themes.map((t) => {
-        const on = t === theme;
+        const on = t === theme || (theme === "system" && !themes.includes("system") && t === resolveTheme(theme));
         return (
           <button
             key={t}
