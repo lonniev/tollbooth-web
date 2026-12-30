@@ -2,6 +2,15 @@
 
 Changes not yet released live in `changelog.d/`, one file per change — see the README there for why, and `scripts/changelog.py` for what folds them in at release time.
 
+## [4.16.2] — 2026-12-29
+
+### Changed
+
+- When a sign-in ends, the gate says why: a grant that ran out (with its
+  length and local end time), a reset after an interrupted renewal, site
+  data the browser no longer had, or a revoked sign-in. Older servers that
+  send no code still show the previous generic line.
+
 ## [4.16.1] — 2026-12-25
 
 ### Fixed
