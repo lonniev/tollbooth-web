@@ -47,7 +47,8 @@ export interface SiteNavLinkProps {
 }
 
 export interface SiteNavAccount {
-  npub: string;
+  /** Signed-in identity. Omit it for a signed-out Profile menu that still holds settings and Sign in. */
+  npub?: string;
   /** Over the npub in the menu. Default "Nostr identity". */
   heading?: ReactNode;
   /** The menu's links (Profile, Wallet). */
@@ -59,6 +60,11 @@ export interface SiteNavAccount {
   avatarSize?: number;
   /** The avatar button's accessible name. Default "Account". */
   label?: string;
+  /**
+   * User settings drawn in the account menu, above Sign out. A site puts its
+   * theme and text-size controls here so they are not repeated in the bar.
+   */
+  settings?: ReactNode;
 }
 
 export interface SiteNavClassNames {
@@ -88,6 +94,8 @@ export interface SiteNavClassNames {
   accountHeading?: string;
   accountNpub?: string;
   accountLink?: string;
+  /** The settings block inside the account menu. */
+  accountSettings?: string;
   signOut?: string;
 }
 
@@ -241,7 +249,7 @@ function AccountMenu({
   const heading = account.heading === undefined ? t("nav.identity") : account.heading;
   const signOutLabel = account.signOutLabel === undefined ? t("nav.logOut") : account.signOutLabel;
   const label = account.label === undefined ? t("nav.account") : account.label;
-  const avatar = useAvatar(npub);
+  const avatar = useAvatar(npub ?? "");
   const menu = useDisclosure<HTMLDivElement, HTMLDivElement>();
   const menuId = useId();
 
@@ -258,16 +266,18 @@ function AccountMenu({
         className={c.accountButton}
         style={TAP}
       >
-        <Avatar value={avatar} size={avatarSize} />
+        <Avatar value={npub ? avatar : undefined} size={avatarSize} />
       </button>
       {menu.open && (
         <div id={menuId} ref={menu.panelRef} onKeyDown={menu.onPanelKeyDown} className={c.accountMenu}>
-          <div className={c.accountHeader}>
-            <div className={c.accountHeading}>{heading}</div>
-            <div className={c.accountNpub} title={npub}>
-              {npub}
+          {npub ? (
+            <div className={c.accountHeader}>
+              <div className={c.accountHeading}>{heading}</div>
+              <div className={c.accountNpub} title={npub}>
+                {npub}
+              </div>
             </div>
-          </div>
+          ) : null}
           {links.map((item) => (
             <div key={item.href}>
               {renderLink({
@@ -281,6 +291,7 @@ function AccountMenu({
               })}
             </div>
           ))}
+          {account.settings ? <div className={c.accountSettings}>{account.settings}</div> : null}
           {onSignOut && (
             <button
               type="button"

@@ -1,0 +1,3 @@
+- The shared account menu accepts a settings block, so a site can put theme and text size beside Sign out instead of in the bar.
+- Profile settings place the existing light/dark theme toggle and text-size control in that menu. The toggle marks the theme the system is showing when the stored pick is still "system".
+- A signed-out Profile menu can open without an npub, so theme and text size stay available before sign-in.
