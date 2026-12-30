@@ -16,6 +16,7 @@ import { StreamableHTTPClientTransport } from "@modelcontextprotocol/sdk/client/
 import { tollboothConfig, toolName } from "./config.ts";
 import { debugPush, redact } from "./debugLog.ts";
 import { holderConnection, isHolder, type HolderConnection } from "./holder.ts";
+import { dropFromProofInvalid, recordSignInDrop, signInLapseNotice } from "./signInDrop.ts";
 import { translate } from "./i18n/index.ts";
 import { forgetRecentLogin, getStoredNpub } from "./identity.ts";
 import { safeCourierPageUrl } from "./courier/request.ts";
@@ -248,7 +249,9 @@ async function invoke<T>(target: Target, args: Record<string, unknown>, opts: Ca
       // it goes too, or a returning patron re-bounces.
       const npub = getStoredNpub();
       if (npub) forgetRecentLogin(npub);
-      emitProofExpired(bounced);
+      if (rodeHolder && deadGrantMessage(payload) !== null) recordSignInDrop(dropFromProofInvalid(payload));
+      const notice = signInLapseNotice();
+      emitProofExpired(notice);
     }
     throw new ProofRequiredError(bounced);
   }
