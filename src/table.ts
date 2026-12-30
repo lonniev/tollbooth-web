@@ -112,12 +112,57 @@ export interface RowFilter {
   search: string;
   dateFrom: string;
   dateTo: string;
+  /** Extra search boxes (a second field, notes, tags). Each one that is on must match. */
+  searches?: readonly string[];
+  /** A named date window. `"any"` (or empty) is idle; any other value counts as on. */
+  preset?: string;
+  /** The idle preset. Default `"any"`. */
+  presetIdle?: string;
 }
 
 export const NO_FILTER: RowFilter = { search: "", dateFrom: "", dateTo: "" };
 
 export function filterActive(f: Partial<RowFilter>, summary = ""): boolean {
-  return !!(f.search?.trim() || f.dateFrom || f.dateTo || summary);
+  const extra = f.searches?.some((s) => s.trim()) ?? false;
+  const idle = f.presetIdle ?? "any";
+  const presetOn = !!(f.preset && f.preset !== idle);
+  return !!(f.search?.trim() || extra || f.dateFrom || f.dateTo || presetOn || summary);
+}
+
+/** The local calendar day of `value`, as `YYYY-MM-DD`. */
+export function isoLocalDate(value: Date = new Date()): string {
+  const year = value.getFullYear();
+  const month = String(value.getMonth() + 1).padStart(2, "0");
+  const day = String(value.getDate()).padStart(2, "0");
+  return `${year}-${month}-${day}`;
+}
+
+/** Built-in date-window names a filter bar can offer. */
+export type DatePresetId = "any" | "30" | "90" | "year" | "custom";
+
+export const DATE_PRESET_IDS: readonly DatePresetId[] = ["any", "30", "90", "year", "custom"];
+
+/**
+ * Inclusive local-day bounds for a named preset. `"any"` (or empty) is open.
+ * `"custom"` keeps the given `from` / `to`. `"30"` and `"90"` look back that
+ * many days from `today`; `"year"` starts on 1 January of `today`'s year.
+ * An unknown name is treated as custom, so a site can add its own windows.
+ */
+export function datePresetRange(
+  preset: string,
+  from = "",
+  to = "",
+  today: Date = new Date(),
+): { from: string; to: string } {
+  if (!preset || preset === "any") return { from: "", to: "" };
+  if (preset === "custom") return { from, to };
+  const end = isoLocalDate(today);
+  if (preset === "year") return { from: `${today.getFullYear()}-01-01`, to: end };
+  if (preset === "30" || preset === "90") {
+    const start = new Date(today.getFullYear(), today.getMonth(), today.getDate() - (preset === "30" ? 30 : 90));
+    return { from: isoLocalDate(start), to: end };
+  }
+  return { from, to };
 }
 
 /**
@@ -129,9 +174,11 @@ export function filterRows<T>(
   f: Partial<RowFilter>,
   by: { text: (row: T) => string; date?: (row: T) => string | null | undefined },
 ): T[] {
-  const match = searchMatcher(f.search ?? "");
+  const matchers = [f.search ?? "", ...(f.searches ?? [])].map(searchMatcher);
   const from = f.dateFrom ?? "";
   const to = f.dateTo ?? "";
   const ranged = !!(from || to) && !!by.date;
-  return rows.filter((r) => match(by.text(r)) && (!ranged || inDateRange(by.date!(r), from, to)));
+  return rows.filter(
+    (r) => matchers.every((match) => match(by.text(r))) && (!ranged || inDateRange(by.date!(r), from, to)),
+  );
 }

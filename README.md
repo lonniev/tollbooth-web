@@ -14,7 +14,8 @@ features. It is the peer of the `tollbooth-dpyc` Python wheel.
   `RefreshButton`, `NpubGate`, `NostrProfilePanel`, `SessionKeyClaim`, `Wallet`,
   `BalanceAndTopUp`, `PatronCredentialsPanel`, `UsageSummary`, `PriceSheet`, `PatronFundingStatus` /
   `OperatorFundingStatus`, `BuildInfoPanel`, `TimezonePicker`, `TableFilter`,
-  `SortHeader` / `PageControls` / `TableShell`, `ThemeToggle`, `ErrorBoundary`,
+  `SortHeader` / `PageControls` / `TableShell`, `CardGallery` / `GalleryCarousel`,
+  `GhostedPreview`, `ThemeToggle`, `ErrorBoundary`,
   `AvatarPicker`, `DebugPanel`, `QuoteScroller`, `Term`, `InfoTip`, `GrantsPanel`, `useSession`,
   `useBalance`, `useTheme`, `useTimezone`, `useDebugLog`
 - **Time zone** — the patron's display zone and the conversions every clock
@@ -128,9 +129,41 @@ bootstrapTheme();            // main.tsx, after configureTollbooth: <prefix>:the
 ```
 
 `TableFilter`'s panel slides itself back on screen on a
-phone; `clearPlacement="panel"` puts Clear inside it. Every standard-tool
-wrapper takes the same optional `CallOptions` as `callTool`, last
+phone; `clearPlacement="panel"` puts Clear inside it. Optional extras, all
+off until a site passes them: `searches` for a second box, `dates.presets`
+for named windows (`datePresetRange` fills From/To), and `clearAlign="end"`.
+Every standard-tool wrapper takes the same optional `CallOptions` as `callTool`, last
 (`listCanonicalIdentities({ bestEffort: true })`).
+
+### Card gallery and ghosted preview
+
+`CardGallery` draws visual cards as a wrapping grid or a snap carousel.
+Pictures lazy-load; a missing or failed picture shows a monogram. Pass
+`objectPosition` (`"center"`, or `"center top"` for portraits) and
+`aspectRatio`. `theme.css` keeps the track inside the page at phone, tablet
+and desktop widths.
+
+```tsx
+import { CardGallery, GhostedPreview } from "@tollbooth-dpyc/web/react";
+
+<CardGallery
+  items={cards}
+  selectedId={openId}
+  onSelect={(item) => setOpenId(item.id)}
+  objectPosition="center"
+/>
+
+<GhostedPreview
+  banner={<a href="/wallet">Buy credits</a>}
+  mode="gallery"
+  images={previewUrls}
+  objectPosition="center top"
+/>
+```
+
+`GhostedPreview` pairs that banner with a muted, `aria-hidden` sketch: gallery
+cards or a table skeleton (`columns`, `rows`). The sketch holds no names,
+values or sample records.
 
 ### Price sheet
 
