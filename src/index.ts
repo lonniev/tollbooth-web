@@ -144,16 +144,10 @@ export {
 export * from "./lightningWallets.ts";
 export * from "./table.ts";
 export {
-  QUERY_STALE_MS,
-  cachedQuery,
-  clearQueryCache,
-  invalidateQueries,
-  invalidateTool,
-  onQueryCache,
-  peekQuery,
-  queryKey,
-  type QueryCacheOptions,
-} from "./queryCache.ts";
+  mayAutoCallPrice,
+  mayAutoCallTool,
+  priceSatsForTool,
+} from "./priceSignals.ts";
 export * from "./theme.ts";
 export * from "./textSize.ts";
 export * from "./timezone.ts";
