@@ -2,6 +2,12 @@
 
 Changes not yet released live in `changelog.d/`, one file per change — see the README there for why, and `scripts/changelog.py` for what folds them in at release time.
 
+## [4.21.0] — 2026-12-31
+
+### Added
+
+- Profile settings now include an Imperial / Metric units pick, stored locally, with formatters for temperature, wind, pressure, distance, and area.
+
 ## [4.20.0] — 2026-12-31
 
 ### Removed
