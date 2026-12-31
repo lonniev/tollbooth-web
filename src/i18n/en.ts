@@ -566,6 +566,11 @@ export const en = {
   "table.toTitle": "To (inclusive)",
   "table.filter": "Filter",
   "table.filtered": "Filtered: {{summary}}",
+  "table.datePreset": "Date range",
+  "table.datePresetTitle": "A named date window, or a custom From and To",
+  "gallery.label": "Gallery",
+  "gallery.prev": "Prev",
+  "gallery.next": "Next",
   "refresh.label": "Refresh",
   "infoTip.label": "More info",
   // the tour's own controls

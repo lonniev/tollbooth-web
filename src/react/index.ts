@@ -112,6 +112,7 @@ export { matchesPath } from "./navState.ts";
 export {
   default as TableFilter,
   type DateFieldOption,
+  type DatePresetOption,
   type FilterQuestion,
   type TableFilterProps,
   type TableFilterClassNames,
@@ -119,6 +120,22 @@ export {
   type TableFilterQuestions,
   type TableFilterSearch,
 } from "./TableFilter.tsx";
+export {
+  default as CardGallery,
+  GalleryCarousel,
+  monogramFrom,
+  type CardGalleryClassNames,
+  type CardGalleryProps,
+  type GalleryItem,
+  type GalleryLayout,
+} from "./CardGallery.tsx";
+export {
+  default as GhostedPreview,
+  type GhostedPreviewClassNames,
+  type GhostedPreviewMode,
+  type GhostedPreviewProps,
+  type GhostPreviewImage,
+} from "./GhostedPreview.tsx";
 export {
   default as ProfileSettings,
   type ProfileSettingsClassNames,

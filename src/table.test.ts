@@ -3,10 +3,13 @@ import { describe, it } from "node:test";
 import {
   ariaSort,
   clampPage,
+  DATE_PRESET_IDS,
+  datePresetRange,
   dayOf,
   filterActive,
   filterRows,
   inDateRange,
+  isoLocalDate,
   lastPage,
   nextSort,
   nudgeIntoView,
@@ -83,6 +86,11 @@ describe("filtering", () => {
     assert.equal(filterActive({ search: "x" }), true);
     assert.equal(filterActive({ dateTo: "2026-01-01" }), true);
     assert.equal(filterActive({}, "frost-tender"), true);
+    assert.equal(filterActive({ searches: ["  "] }), false);
+    assert.equal(filterActive({ searches: ["notes"] }), true);
+    assert.equal(filterActive({ preset: "any" }), false);
+    assert.equal(filterActive({ preset: "30" }), true);
+    assert.equal(filterActive({ preset: "open", presetIdle: "open" }), false);
   });
 
   it("filters rows by text and date together", () => {
@@ -95,6 +103,26 @@ describe("filtering", () => {
     assert.deepEqual(filterRows(rows, { search: "frost" }, by).map((r) => r.at), ["2026-10-12", "2026-09-01"]);
     assert.deepEqual(filterRows(rows, { search: "frost", dateFrom: "2026-10-01" }, by).map((r) => r.at), ["2026-10-12"]);
     assert.equal(filterRows(rows, {}, by).length, 3);
+    assert.deepEqual(filterRows(rows, { search: "frost", searches: ["cloth"] }, by).map((r) => r.at), ["2026-09-01"]);
+  });
+});
+
+describe("date presets", () => {
+  const today = new Date(2026, 11, 30); // 30 December 2026, local
+
+  it("names the built-in windows", () => {
+    assert.deepEqual([...DATE_PRESET_IDS], ["any", "30", "90", "year", "custom"]);
+    assert.equal(isoLocalDate(today), "2026-12-30");
+  });
+
+  it("opens any-time, keeps a custom pair, and fills named windows from today", () => {
+    assert.deepEqual(datePresetRange("any", "2026-01-01", "2026-01-31", today), { from: "", to: "" });
+    assert.deepEqual(datePresetRange("", "", "", today), { from: "", to: "" });
+    assert.deepEqual(datePresetRange("custom", "2026-02-01", "2026-02-10", today), { from: "2026-02-01", to: "2026-02-10" });
+    assert.deepEqual(datePresetRange("30", "", "", today), { from: "2026-11-30", to: "2026-12-30" });
+    assert.deepEqual(datePresetRange("90", "", "", today), { from: "2026-10-01", to: "2026-12-30" });
+    assert.deepEqual(datePresetRange("year", "", "", today), { from: "2026-01-01", to: "2026-12-30" });
+    assert.deepEqual(datePresetRange("harvest", "2026-09-01", "2026-10-01", today), { from: "2026-09-01", to: "2026-10-01" });
   });
 });
 

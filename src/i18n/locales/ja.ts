@@ -561,6 +561,11 @@ const ja: Translation = {
   "table.toTitle": "終了（この日を含む）",
   "table.filter": "絞り込み",
   "table.filtered": "絞り込み中：{{summary}}",
+  "table.datePreset": "期間",
+  "table.datePresetTitle": "決まった期間、または開始日と終了日",
+  "gallery.label": "ギャラリー",
+  "gallery.prev": "前へ",
+  "gallery.next": "次へ",
   "refresh.label": "更新",
   "infoTip.label": "詳細",
   // the tour's own controls

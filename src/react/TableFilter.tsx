@@ -1,6 +1,7 @@
 /**
- * A filter bar for a table: any of a search box, a date range and a panel of
- * questions, with one Clear chip shown only while something is on.
+ * A filter bar for a table: any of a search box, extra search boxes, a date
+ * range (plain From/To, or named presets that reveal a custom range) and a
+ * panel of questions, with one Clear chip shown only while something is on.
  *
  * Merged from the fleet's two shapes — the search + date range (cypher,
  * excalibur, roastify, after TaxSort) and the mark that opens a panel of
@@ -46,6 +47,8 @@ export interface TableFilterClassNames {
   select?: string;
   date?: string;
   separator?: string;
+  /** The Clear chip, when a site wants a class of its own beside `chip`. */
+  clear?: string;
   /** The box holding the mark and its panel (positioned: the panel hangs from it). */
   questions?: string;
   /** What is on, beside the mark. */
@@ -65,6 +68,13 @@ export interface TableFilterSearch {
   placeholder?: string;
   /** Tooltip on the box, e.g. that it takes a regular expression. */
   title?: string;
+  /** Accessible name of the box. Default the shared "Search" word. */
+  label?: string;
+}
+
+export interface DatePresetOption {
+  value: string;
+  label: string;
 }
 
 export interface TableFilterDates {
@@ -76,6 +86,17 @@ export interface TableFilterDates {
   field?: string;
   fields?: DateFieldOption[];
   onField?: (v: string) => void;
+  /**
+   * Named windows (any time, last 30 days, …). When given with `onPreset`,
+   * a select is drawn; From/To appear only for `customPreset`.
+   */
+  preset?: string;
+  presets?: DatePresetOption[];
+  onPreset?: (v: string) => void;
+  /** The preset that reveals From/To. Default `"custom"`. */
+  customPreset?: string;
+  /** The idle preset, used only so Clear knows a window is on. Default `"any"`. */
+  idlePreset?: string;
 }
 
 export interface TableFilterQuestions<F> {
@@ -90,6 +111,8 @@ export interface TableFilterQuestions<F> {
 
 export interface TableFilterProps<F extends object> {
   search?: TableFilterSearch;
+  /** Extra search boxes, same apply-on-Enter behaviour as `search`. */
+  searches?: readonly TableFilterSearch[];
   dates?: TableFilterDates;
   questions?: TableFilterQuestions<F>;
   /** Turn everything off. */
@@ -100,6 +123,11 @@ export interface TableFilterProps<F extends object> {
    * beside.
    */
   clearPlacement?: "beside" | "panel";
+  /**
+   * `"end"` pushes Clear to the trailing edge of a flex root (`margin-inline-start:
+   * auto`). Default `"start"`, beside the other controls.
+   */
+  clearAlign?: "start" | "end";
   searchIcon?: ReactNode;
   clearLabel?: ReactNode;
   classNames?: TableFilterClassNames;
@@ -110,10 +138,12 @@ const EDGE = 8;
 
 export default function TableFilter<F extends object>({
   search,
+  searches,
   dates,
   questions,
   onClear,
   clearPlacement = "beside",
+  clearAlign = "start",
   searchIcon = <Search size="1em" aria-hidden />,
   clearLabel: clearLabelProp,
   classNames: c = {},
@@ -127,13 +157,26 @@ export default function TableFilter<F extends object>({
     ) : (
       clearLabelProp
     );
+  const extra = searches?.map((s) => s.value) ?? [];
   const active = filterActive(
-    { search: search?.value, dateFrom: dates?.from, dateTo: dates?.to },
+    {
+      search: search?.value,
+      searches: extra,
+      dateFrom: dates?.from,
+      dateTo: dates?.to,
+      preset: dates?.preset,
+      presetIdle: dates?.idlePreset,
+    },
     questions?.summary ?? "",
   );
 
   const clear = active ? (
-    <button type="button" onClick={onClear} className={c.chip}>
+    <button
+      type="button"
+      onClick={onClear}
+      className={cx(c.chip, c.clear)}
+      style={clearAlign === "end" ? { marginInlineStart: "auto" } : undefined}
+    >
       {clearLabel}
     </button>
   ) : null;
@@ -142,6 +185,9 @@ export default function TableFilter<F extends object>({
   return (
     <div className={c.root}>
       {search && <SearchBox search={search} icon={searchIcon} c={c} />}
+      {searches?.map((box, i) => (
+        <SearchBox key={box.label ?? box.placeholder ?? i} search={box} icon={searchIcon} c={c} />
+      ))}
       {dates && <DateRange dates={dates} c={c} />}
       {questions && <QuestionPanel q={questions} clear={inPanel ? clear : null} c={c} />}
       {!inPanel && clear}
@@ -155,6 +201,7 @@ function SearchBox({ search, icon, c }: { search: TableFilterSearch; icon: React
   const t = useT();
   const [input, setInput] = useState(search.value);
   useEffect(() => setInput(search.value), [search.value]);
+  const name = search.label ?? t("table.search");
   return (
     <div className={c.search}>
       <input
@@ -166,10 +213,10 @@ function SearchBox({ search, icon, c }: { search: TableFilterSearch; icon: React
         }}
         placeholder={search.placeholder ?? t("table.searchPlaceholder")}
         title={search.title}
-        aria-label={t("table.search")}
+        aria-label={name}
         className={c.input}
       />
-      <button type="button" onClick={() => search.onSearch(input)} title={t("table.search")} aria-label={t("table.search")} className={c.chip}>
+      <button type="button" onClick={() => search.onSearch(input)} title={name} aria-label={name} className={c.chip}>
         {icon}
       </button>
     </div>
@@ -178,6 +225,8 @@ function SearchBox({ search, icon, c }: { search: TableFilterSearch; icon: React
 
 function DateRange({ dates, c }: { dates: TableFilterDates; c: TableFilterClassNames }) {
   const t = useT();
+  const custom = dates.customPreset ?? "custom";
+  const showRange = !dates.presets?.length || !dates.onPreset || dates.preset === custom;
   return (
     <div className={c.dates}>
       {dates.fields && dates.fields.length > 0 && dates.onField && (
@@ -195,27 +244,46 @@ function DateRange({ dates, c }: { dates: TableFilterDates; c: TableFilterClassN
           ))}
         </select>
       )}
-      <input
-        type="date"
-        value={dates.from}
-        max={dates.to || undefined}
-        onChange={(e) => dates.onFrom(e.target.value)}
-        title={t("table.fromTitle")}
-        aria-label={t("table.fromDate")}
-        className={c.date}
-      />
-      <span className={c.separator} aria-hidden>
-        –
-      </span>
-      <input
-        type="date"
-        value={dates.to}
-        min={dates.from || undefined}
-        onChange={(e) => dates.onTo(e.target.value)}
-        title={t("table.toTitle")}
-        aria-label={t("table.toDate")}
-        className={c.date}
-      />
+      {dates.presets && dates.presets.length > 0 && dates.onPreset && (
+        <select
+          value={dates.preset ?? dates.idlePreset ?? "any"}
+          onChange={(e) => dates.onPreset!(e.target.value)}
+          title={t("table.datePresetTitle")}
+          aria-label={t("table.datePreset")}
+          className={c.select}
+        >
+          {dates.presets.map((o) => (
+            <option key={o.value} value={o.value}>
+              {o.label}
+            </option>
+          ))}
+        </select>
+      )}
+      {showRange && (
+        <>
+          <input
+            type="date"
+            value={dates.from}
+            max={dates.to || undefined}
+            onChange={(e) => dates.onFrom(e.target.value)}
+            title={t("table.fromTitle")}
+            aria-label={t("table.fromDate")}
+            className={c.date}
+          />
+          <span className={c.separator} aria-hidden>
+            –
+          </span>
+          <input
+            type="date"
+            value={dates.to}
+            min={dates.from || undefined}
+            onChange={(e) => dates.onTo(e.target.value)}
+            title={t("table.toTitle")}
+            aria-label={t("table.toDate")}
+            className={c.date}
+          />
+        </>
+      )}
     </div>
   );
 }
