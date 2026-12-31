@@ -2,6 +2,12 @@
 
 Changes not yet released live in `changelog.d/`, one file per change — see the README there for why, and `scripts/changelog.py` for what folds them in at release time.
 
+## [4.20.0] — 2026-12-31
+
+### Removed
+
+- The shared MCP query cache is gone. Front ends keep loaded answers in their own state, and `mayAutoCallTool` reads the published price list so only free or 1-sat tools run on load.
+
 ## [4.19.0] — 2026-12-31
 
 ### Added

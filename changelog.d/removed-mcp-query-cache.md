@@ -1,1 +1,0 @@
-- The shared MCP query cache is gone. Front ends keep loaded answers in their own state, and `mayAutoCallTool` reads the published price list so only free or 1-sat tools run on load.
