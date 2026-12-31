@@ -150,6 +150,7 @@ export {
 } from "./priceSignals.ts";
 export * from "./theme.ts";
 export * from "./textSize.ts";
+export * from "./units.ts";
 export * from "./timezone.ts";
 export { dayKey, eventsByDay, monthOf, monthWeeks, shiftMonth, type MonthDay } from "./month.ts";
 export * from "./properties.ts";

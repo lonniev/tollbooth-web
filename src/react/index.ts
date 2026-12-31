@@ -142,6 +142,8 @@ export {
   type ProfileSettingsProps,
 } from "./ProfileSettings.tsx";
 export { default as TextSizeToggle, type TextSizeToggleClassNames } from "./TextSizeToggle.tsx";
+export { default as UnitsToggle, type UnitsToggleClassNames } from "./UnitsToggle.tsx";
+export { useUnits } from "./useUnits.ts";
 export { default as ThemeToggle, type ThemeToggleProps, type ThemeToggleClassNames } from "./ThemeToggle.tsx";
 export {
   default as TimezonePicker,

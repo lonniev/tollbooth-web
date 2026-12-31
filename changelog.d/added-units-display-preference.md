@@ -1,0 +1,1 @@
+- Profile settings now include an Imperial / Metric units pick, stored locally, with formatters for temperature, wind, pressure, distance, and area.
