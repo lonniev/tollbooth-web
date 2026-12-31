@@ -1,1 +1,0 @@
-- Operator front ends can share one MCP answer across callers. `cachedQuery` keys a tool plus its arguments, joins in-flight loads, keeps weather and HomeData fresh for a few minutes and parcel or site data longer, and `invalidateTool` drops every page of a list after a save or delete.
