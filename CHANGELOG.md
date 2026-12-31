@@ -2,6 +2,12 @@
 
 Changes not yet released live in `changelog.d/`, one file per change — see the README there for why, and `scripts/changelog.py` for what folds them in at release time.
 
+## [4.19.0] — 2026-12-31
+
+### Added
+
+- Operator front ends can share one MCP answer across callers. `cachedQuery` keys a tool plus its arguments, joins in-flight loads, keeps weather and HomeData fresh for a few minutes and parcel or site data longer, and `invalidateTool` drops every page of a list after a save or delete.
+
 ## [4.18.0] — 2026-12-31
 
 ### Added
