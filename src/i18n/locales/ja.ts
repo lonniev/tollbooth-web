@@ -477,6 +477,9 @@ const ja: Translation = {
   "textSize.large": "大きい文字",
   "textSize.larger": "もっと大きい文字",
   "textSize.largest": "いちばん大きい文字",
+  "units.label": "単位",
+  "units.imperial": "ヤード・ポンド",
+  "units.metric": "メートル",
   // AvatarPicker
   "avatar.catalog": "カタログ",
   "avatar.glyphs": "絵文字",

@@ -45,5 +45,8 @@ describe("Profile settings", () => {
     assert.match(html, /aria-label="Text size"/);
     assert.match(html, /aria-label="Standard text"/);
     assert.match(html, /aria-label="Largest text"/);
+    assert.match(html, /aria-label="Units"/);
+    assert.match(html, /aria-label="Imperial"/);
+    assert.match(html, /aria-label="Metric"/);
   });
 });

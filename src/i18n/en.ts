@@ -482,6 +482,10 @@ export const en = {
   "textSize.large": "Large text",
   "textSize.larger": "Larger text",
   "textSize.largest": "Largest text",
+  // UnitsToggle
+  "units.label": "Units",
+  "units.imperial": "Imperial",
+  "units.metric": "Metric",
   // AvatarPicker
   "avatar.catalog": "Catalog",
   "avatar.glyphs": "Glyphs",

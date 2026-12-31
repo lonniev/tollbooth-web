@@ -1,12 +1,13 @@
 /**
- * Theme and text size for the Profile menu. Both controls already live in
- * this package: ThemeToggle keeps the pick and follows the system, and
- * TextSizeToggle scales the root font. This section only places them together
- * so a site can pass it to the account menu's settings slot.
+ * Theme, text size, and display units for the Profile menu. ThemeToggle keeps
+ * the pick and follows the system, TextSizeToggle scales the root font, and
+ * UnitsToggle stores Imperial or Metric. This section only places them
+ * together so a site can pass it to the account menu's settings slot.
  */
 
 import TextSizeToggle, { type TextSizeToggleClassNames } from "./TextSizeToggle.tsx";
 import ThemeToggle, { type ThemeToggleClassNames, type ThemeToggleProps } from "./ThemeToggle.tsx";
+import UnitsToggle, { type UnitsToggleClassNames } from "./UnitsToggle.tsx";
 import { useT } from "./useT.ts";
 
 export interface ProfileSettingsClassNames {
@@ -15,6 +16,7 @@ export interface ProfileSettingsClassNames {
   row?: string;
   theme?: ThemeToggleClassNames;
   textSize?: TextSizeToggleClassNames;
+  units?: UnitsToggleClassNames;
 }
 
 export interface ProfileSettingsProps {
@@ -37,6 +39,9 @@ export default function ProfileSettings({ fallback = "system", classNames: c = {
       </div>
       <div className={c.row}>
         <TextSizeToggle classNames={c.textSize} />
+      </div>
+      <div className={c.row}>
+        <UnitsToggle classNames={c.units} />
       </div>
     </div>
   );
